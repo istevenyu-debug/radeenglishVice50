@@ -95,7 +95,7 @@ function home(){
     const studentUrl=location.origin+location.pathname+'?mode=student';
     teacher='<div class="card"><h2 style="margin-top:0">教師用連結</h2><div class="teacher-note">51–60 共 24 格；三次練習為 9／7／8 格。字卡已優化為手機一頁一張。</div><div class="linkbox"><b>學生總入口</b><br>'+esc(studentUrl)+'</div><button class="btn full" id="copyStudent" style="margin-top:7px">複製學生連結</button></div>';
   }
-  $('#app').innerHTML='<div class="hero"><h1>貿易英文 51–60</h1><p><span class="badge">24 格</span><span class="badge">3 次練習</span><span class="badge">手機字卡</span></p><p class="muted">字卡：中文＋音標＋發音＋片語／例句；練習：逐格計分＋立即詳解。</p></div>'+teacher+'<div class="sets">'+sets+'</div>';
+  $('#app').innerHTML='<div class="hero"><h1>貿易英文 51–60</h1><p><span class="badge">24 格</span><span class="badge">3 次練習</span><span class="badge">手機字卡</span></p><p class="muted">字卡：中文＋音標＋發音＋片語／例句；練習：逐格計分＋立即詳解。</p></div>'+teacher+'<div class="card"><h2>正式小考｜51–60</h2><p class="muted">20 格，每格 5 分。由老師開放收件，正式送出僅一次。</p><a class="btn primary full" style="display:block;text-align:center;text-decoration:none" href="'+(MODE==='teacher'?'https://guomaoexam.web.app/trade-english-51-60-test-teacher.html':'https://guomaoexam.web.app/trade-english-51-60-test.html')+'">'+(MODE==='teacher'?'管理小考／開放收件':'進入正式小考')+'</a></div><div class="sets">'+sets+'</div>';
   document.querySelectorAll('[data-cards]').forEach(b=>b.onclick=()=>openCards(+b.dataset.cards));
   document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>startPractice(+b.dataset.practice));
   document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>showDetail(+b.dataset.detail));
