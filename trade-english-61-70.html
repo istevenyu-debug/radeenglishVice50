@@ -78,7 +78,7 @@ function fmt(n){return (Math.round(n*10)/10).toFixed(1).replace('.0','')}
 function qById(id){return Q.find(q=>q.id===id)}
 function setById(id){return SETS.find(s=>s.id===id)}
 function loadStats(){try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){return {}}}
-function saveAttempt(setId,score){if(MODE!=='student')return;let s=loadStats();if(!s[setId])s[setId]={n:0,best:0,last:0};s[setId].n++;s[setId].last=score;s[setId].best=Math.max(s[setId].best,score);localStorage.setItem(SK,JSON.stringify(s))}
+function saveAttempt(setId,score){if(MODE!=='student')return;let s=loadStats();if(!s[setId])s[setId]={n:0,best:0,last:0};s[setId].n++;s[setId].last=score;s[setId].best=Math.max(s[setId].best,score);try{localStorage.setItem(SK,JSON.stringify(s))}catch{}}
 function statText(id){let x=loadStats()[id];return x?('已練 '+x.n+' 次｜最高 '+fmt(x.best)+' 分'):'尚未練習'}
 function loadVoices(){if('speechSynthesis' in window)voices=speechSynthesis.getVoices()||[]}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
@@ -87,6 +87,7 @@ function audioInline(t){return '<button class="audioBtn" data-say="'+esc(t)+'" a
 function bindAudio(){document.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say)})}
 
 function home(){
+  window.scrollTo(0,0);
   const sets=SETS.map(s=>'<section class="set"><h2>'+s.title+'</h2><div class="count">原題 '+s.range+'｜'+s.slots+' 格｜每格 '+fmt(100/s.slots)+' 分</div>'+
     (MODE==='student'?'<div class="small" style="margin-bottom:9px">'+statText(s.id)+'</div>':'')+
     '<div class="actions"><button class="btn soft" data-cards="'+s.id+'">學習卡</button><button class="btn primary" data-practice="'+s.id+'">開始練習</button><button class="btn wide" data-detail="'+s.id+'">'+(MODE==='teacher'?'答案／詳解總覽':'先看詳解')+'</button></div></section>').join('');
@@ -95,14 +96,14 @@ function home(){
     const studentUrl=location.origin+location.pathname+'?mode=student';
     teacher='<div class="card"><h2 style="margin-top:0">教師用連結</h2><div class="teacher-note">61–70 共 24 格；三次練習為 8／9／7 格。字卡已優化為手機一頁一張。</div><div class="linkbox"><b>學生總入口</b><br>'+esc(studentUrl)+'</div><button class="btn full" id="copyStudent" style="margin-top:7px">複製學生連結</button></div>';
   }
-  $('#app').innerHTML='<div class="hero"><h1>貿易英文 61–70</h1><p><span class="badge">24 格</span><span class="badge">3 次練習</span><span class="badge">手機字卡</span></p><p class="muted">字卡：中文＋音標＋發音＋片語／例句；練習：逐格計分＋立即詳解。</p></div>'+teacher+'<div class="card"><p class="muted">原卷缺第 68 題，本單元共 9 句、24 格。</p><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="trade-english-51-60.html?mode='+MODE+'">返回 51–60 句</a></div><div class="sets">'+sets+'</div>';
+  $('#app').innerHTML='<div class="hero"><h1>貿易英文 61–70</h1><p><span class="badge">24 格</span><span class="badge">3 次練習</span><span class="badge">手機字卡</span></p><p class="muted">先看字卡，再填空。每句都有詳解，完成後可重練錯題。練習紀錄只保存在目前的瀏覽器。</p></div>'+teacher+'<div class="card"><p class="muted">原卷缺第 68 題，本單元共 9 句、24 格。</p><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="https://istevenyu-debug.github.io/radeenglishVice50/trade-english-51-60.html?mode='+MODE+'">返回 51–60 句</a></div><div class="sets">'+sets+'</div>';
   document.querySelectorAll('[data-cards]').forEach(b=>b.onclick=()=>openCards(+b.dataset.cards));
   document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>startPractice(+b.dataset.practice));
   document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>showDetail(+b.dataset.detail));
   if($('#copyStudent'))$('#copyStudent').onclick=async function(){let u=location.origin+location.pathname+'?mode=student';try{await navigator.clipboard.writeText(u);this.textContent='已複製學生連結 ✓'}catch(e){prompt('請複製學生連結',u)}};
 }
 function cardsForSet(setId){let s=setById(setId),cards=[];s.ids.forEach(id=>{let q=qById(id);q.items.forEach(it=>cards.push({...it,q:id}))});return cards}
-function openCards(setId){flashState={setId,cards:cardsForSet(setId),i:0};renderCard()}
+function openCards(setId){window.scrollTo(0,0);flashState={setId,cards:cardsForSet(setId),i:0};renderCard()}
 function renderCard(){
   const f=flashState,c=f.cards[f.i],s=setById(f.setId);
   $('#app').innerHTML='<div class="top"><b>'+s.title+'｜學習卡</b><button class="btn" id="homeBtn">回首頁</button></div>'+
@@ -126,14 +127,16 @@ function startPractice(setId,retryIds){
   renderQuestion();
 }
 function renderQuestion(){
+  window.scrollTo(0,0);
   const q=qById(state.ids[state.i]),s=setById(state.setId);
-  const sentence=q.template.replace(/\{(\d+)\}/g,(_,n)=>'<input class="blank" data-i="'+n+'" autocomplete="off" autocapitalize="none" spellcheck="false">');
-  $('#app').innerHTML='<div class="top"><b>'+s.title+' · '+(state.i+1)+'/'+state.ids.length+'</b><button class="btn" id="homeBtn">回首頁</button></div><div class="card"><div class="qnum">原題 '+q.id+'</div><div class="zh">'+esc(q.zh)+'</div><div class="sentence">'+sentence+'</div><button class="btn primary full" id="check">檢查答案</button><div id="feedback"></div><div id="nextArea"></div></div>';
+  const sentence=q.template.replace(/\{(\d+)\}/g,(_,n)=>'<input class="blank" aria-label="第 '+q.id+' 題第 '+(+n+1)+' 格" data-i="'+n+'" autocomplete="off" autocapitalize="none" spellcheck="false">');
+  $('#app').innerHTML='<div class="top"><b>'+s.title+' · '+(state.i+1)+'/'+state.ids.length+'</b><button class="btn" id="homeBtn">回首頁</button></div><div class="card"><div class="qnum">原題 '+q.id+'</div><div class="zh">'+esc(q.zh)+'</div><div class="sentence">'+sentence+'</div><button class="btn primary full" id="check">檢查答案</button><p class="small">不會的格子可以留白，檢查後會列入錯題。</p><div id="feedback"></div><div id="nextArea"></div></div>';
   $('#homeBtn').onclick=home;$('#check').onclick=checkAnswer;
 }
 function checkAnswer(){
   const q=qById(state.ids[state.i]),ins=[...document.querySelectorAll('.blank')];
-  if(ins.every(x=>!x.value.trim()))return;
+  if($('#check').disabled)return;
+  if(ins.every(x=>!x.value.trim())&&!confirm('本句全部留白，計 0 分並加入錯題。要看詳解嗎？'))return;
   let c=0;ins.forEach((x,i)=>{let ok=norm(x.value)===norm(q.answers[i]);x.classList.add(ok?'ok':'bad');x.disabled=true;if(ok)c++});
   state.correct+=c;state.res.push({id:q.id,ok:c===q.answers.length,c,t:q.answers.length});$('#check').disabled=true;
   const ex=q.items.map(it=>'<div class="explain"><h4>'+esc(it.card)+' '+esc(it.ipa)+'｜'+esc(it.meaning)+'</h4><p>'+esc(it.note)+'</p><p class="small">'+esc(it.key)+'</p><p>'+esc(it.example)+'</p></div>').join('');
@@ -142,12 +145,14 @@ function checkAnswer(){
   $('#nextBtn').onclick=()=>last?showResult():(state.i++,renderQuestion());
 }
 function showResult(){
+  window.scrollTo(0,0);
   const s=setById(state.setId),score=state.correct/state.total*100;if(!state.retry)saveAttempt(state.setId,score);
   const wrong=state.res.filter(r=>!r.ok).map(r=>r.id);
   $('#app').innerHTML='<div class="card center"><h1>'+s.title+' 完成</h1><div class="score">'+fmt(score)+' 分</div><p>答對 '+state.correct+' / '+state.total+' 格</p>'+(wrong.length?'<p class="muted">需要再練：原題 '+wrong.join('、')+'</p>':'<p><b>全部正確 ✓</b></p>')+'<button class="btn full" id="homeBtn">回首頁</button>'+(wrong.length?'<button class="btn primary full" id="retry" style="margin-top:7px">錯題再練一次</button>':'')+'<button class="btn full" id="detail" style="margin-top:7px">看本組完整詳解</button></div>';
   $('#homeBtn').onclick=home;if($('#retry'))$('#retry').onclick=()=>startPractice(state.setId,wrong);$('#detail').onclick=()=>showDetail(state.setId);
 }
 function showDetail(setId){
+  window.scrollTo(0,0);
   const s=setById(setId);
   const body=s.ids.map(id=>{let q=qById(id);let terms=q.items.map(it=>'<div class="term"><b>'+esc(it.card)+'</b> '+esc(it.ipa)+'｜'+esc(it.meaning)+'<br><span>'+esc(it.note)+'</span><br><span class="small">'+esc(it.key)+'</span><br><span>'+esc(it.example)+'</span></div>').join('');return '<section class="detail-q"><h3>第 '+q.id+' 題</h3><div class="en">'+esc(q.full)+'</div><div>'+esc(q.zh)+'</div><div class="small" style="margin-top:5px">填充答案：'+q.answers.map(esc).join(' ／ ')+'</div>'+terms+'</section>'}).join('');
   $('#app').innerHTML='<div class="top"><b>'+s.title+'｜完整詳解</b><button class="btn" id="homeBtn">回首頁</button></div><div class="card">'+body+'</div>';$('#homeBtn').onclick=home;
