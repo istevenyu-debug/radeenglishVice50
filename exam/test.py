@@ -15,7 +15,7 @@ with sync_playwright() as p:
   x.on('pageerror',lambda e:errors.append(str(e)))
  t.goto(url+'/teacher')
  t.fill('#pin',token);t.click('button.primary')
- t.locator('summary').first.click()
+ t.get_by_text('新增班級',exact=True).click()
  t.fill('#new','82B');t.locator('form button').click()
  t.wait_for_selector('.seat')
  assert t.locator('.seat').count()==35
@@ -48,3 +48,37 @@ with sync_playwright() as p:
  assert '平均 47.5 分' in t.inner_text('#app')
  assert not errors,errors
  print('PASS: class, 35 seats, absence, gate, 20 answers, 95/0, duplicate, auth, 360px')
+ assert post('retake',c='82B',seat=8,ts=1)==401
+ assert post('detail',c='82B',seat=8,ts=1)==401
+ t.click('[aria-label="08 號錯題詳解"]')
+ assert '未填' in t.inner_text('dialog') and 'comparison' in t.inner_text('dialog')
+ t.click('#close')
+ t.click('[aria-label="08 號重考"]')
+ t.get_by_text('平均 0.0 分').wait_for()
+ t.locator('summary',has_text='重考前').click()
+ t.click('button:text-is("還原")')
+ t.get_by_text('平均 47.5 分').wait_for()
+ t.click('[aria-label="08 號重考"]')
+ t.get_by_text('平均 0.0 分').wait_for()
+ assert post('submit',c='82B',seat=8,answers=key)==400
+ t.click('#gate')
+ t.get_by_text('停止收件',exact=True).wait_for()
+ assert post('submit',c='82B',seat=8,answers=key)==200
+ assert post('submit',c='82B',seat=8,answers=key)==409
+ t.click('#refresh')
+ t.get_by_text('平均 50.0 分').wait_for()
+ t.click('[aria-label="08 號錯題詳解"]')
+ assert '全部答對' in t.inner_text('dialog')
+ t.click('#close')
+ t.click('#security summary')
+ new=os.urandom(14).hex()
+ for field,val in [('current',token),('newpass',new),('again',new)]:t.fill('#'+field,val)
+ t.click('#change')
+ t.get_by_text('密碼已更新',exact=False).wait_for()
+ t.click('#logout');t.wait_for_selector('#pin')
+ assert post('login',token=token)==401
+ t.fill('#pin',new);t.click('button.primary')
+ t.wait_for_selector('#gate')
+ assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ assert not errors,errors
+ print('PASS: detail, archive, restore, closed gate, retake once, new score, password change and login')

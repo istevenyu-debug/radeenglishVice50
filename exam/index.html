@@ -20,9 +20,15 @@ table{width:100%;font-size:14px;border-collapse:collapse;text-align:center}td,th
 .foot{position:sticky;bottom:0;padding:10px 0;background:#f1f5f4}.foot button{flex:1}
 progress{width:100%;accent-color:#087264;height:9px}.line{border-top:1px solid #dce7e4;padding:12px 0;overflow-wrap:anywhere}.line button{padding:5px 10px;min-height:38px}
 a{color:#086256}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e4a552}
+.grade{display:flex;align-items:center;gap:6px;border-top:1px solid #dce7e4;padding:10px 0}
+.grade>div{flex:1}.grade button{min-width:44px;padding:7px;font-size:18px}.trash{background:#fff0eb}
+dialog{color:inherit;border:0;border-radius:18px;width:min(95vw,570px);padding:0 16px 10px;max-height:90dvh;overflow-wrap:anywhere}
+dialog::backdrop{background:#082e2ba8}.sticky{position:sticky;top:0;background:white;padding:10px 0;border-bottom:1px solid #dce7e4;margin-bottom:10px}
+body:has(dialog[open]){overflow:hidden}.sentence{font:18px/1.5 Arial,sans-serif}.right{background:#def4e8;color:#065247;border-radius:9px;padding:10px}
+mark{background:#ffe0a3;border-bottom:2px solid #b66d07}article p{margin-top:8px}
 </style>
 <header><div><b>貿易英文　61–70</b><a id="switch"></a></div></header>
-<main><div id="err" role="alert"></div><div id="app">載入中…</div></main>
+<main><div id="err" role="alert"></div><div id="app">載入中…</div></main><dialog id="detail" aria-label="個人錯題詳解"></dialog>
 <script>
 const Q=__Q__, $=s=>document.querySelector(s), app=$('#app'),teacher=location.pathname==='/teacher',nums=Array.from({length:35},(_,i)=>i+1)
 const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
@@ -45,7 +51,7 @@ async function run(fn){
 const action=(id,fn)=>$(id).onclick=()=>run(fn)
 const form=fn=>$('form').onsubmit=e=>{e.preventDefault();run(fn)}
 function login(){
- show('<section><h1>教師登入</h1><form><label>教師專用碼<input type="password" id="pin" required autocomplete="current-password"></label><button class="primary full">登入教師後台</button></form><small>這台裝置會記住登入 30 天。公用電腦使用完請登出。</small></section>')
+ show('<section><h1>教師登入</h1><form><label>密碼或教師專用碼<input type="password" id="pin" required autocomplete="current-password"></label><button class="primary full">登入教師後台</button></form><small>首次請使用原教師專用碼，登入後可自訂密碼。這台裝置會記住登入 30 天。公用電腦使用完請登出。</small></section>')
  form(async()=>{await api('login',{token:$('#pin').value.trim()});await admin()})
 }
 const opts=list=>list.map(x=>'<option value="'+esc(x.name)+'" '+(x.name===c?'selected':'')+'>'+esc(x.name)+(x.opened?' · 收件中':' · 未開放')+'</option>').join('')
@@ -92,6 +98,32 @@ function review(){
    show('<section><span class="tag">收件成功</span><h1>'+who()+' 已繳交</h1><p>本次小考已鎖定。</p><a href="/">回學生入口</a></section>')
  })
 }
+const stamp=ts=>new Date(ts).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+function grades(rows,archive,active){
+ const seen=new Set()
+ return rows.map((r,i)=>{
+  const undo=archive&&!seen.has(r.seat)&&!active.some(t=>t.seat===r.seat)
+  seen.add(r.seat)
+  const id=pad(r.seat),attr='data-list="'+(archive?'old':'live')+'" data-index="'+i+'"'
+  return `<div class="grade"><div><b>${id} 號　${r.score} 分</b>${!archive&&r.blank?' <small>留白 '+r.blank+'</small>':''}<br><small>${stamp(r.ts)}</small></div>
+  <button ${attr} data-act="view" aria-label="${id} 號錯題詳解" title="錯題詳解">👁️</button>
+  ${archive?(undo?'<button '+attr+' data-act="restore">還原</button>':''):'<button '+attr+' data-act="retake" class="trash" aria-label="'+id+' 號重考" title="封存並重考">🗑️</button>'}</div>`
+ }).join('')
+}
+function detail(r,d,old){
+ const dialog=$('#detail')
+ dialog.innerHTML=`<div class="row sticky"><b>${esc(c)} · ${pad(r.seat)} 號${old?'（封存）':''}</b><button id="close">關閉</button></div>
+ <h2>${d.score} 分　答錯 ${d.wrong.length} 格</h2>
+ ${d.wrong.map(x=>{
+   const f=fields[x.i],q=Q[f.i]
+   return `<article class="line"><span class="tag">第 ${f.label} 格</span>
+   <p>${esc(q[1])}</p><p class="sentence">${q[2].replace(/\{(\d+)\}/g,(_,n)=>+n===x.i?'<mark>　　</mark>':'____')}</p>
+   <div class="warn">學生答案　${esc(x.answer||'未填')}</div><p class="right">正確答案　<b>${esc(x.correct)}</b> · ${esc(x.meaning)}</p>
+   <p class="sentence">${esc(x.full)}</p><p><b>詳解</b>　${esc(x.note)}</p><p>${esc(x.phrase)}</p><p class="hint">例句　${esc(x.example)}</p></article>`
+ }).join('')||'<p>全部答對，沒有錯題。</p>'}`
+ $('#close').onclick=()=>dialog.close()
+ dialog.showModal();dialog.scrollTop=0
+}
 async function admin(name=c,expand=false,msg=''){
  const data=await api('admin',{c:name})
  c=data.name
@@ -100,6 +132,12 @@ async function admin(name=c,expand=false,msg=''){
  const avg=rows.length?(rows.reduce((s,x)=>s+x.score,0)/rows.length).toFixed(1):'—'
  const table=(head,body)=>'<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
  show(`<section><div class="row"><h1>正式小考管理</h1><button id="logout">登出</button></div>
+ <details id="security" style="margin-bottom:14px"><summary>${data.custom?'變更密碼':'設定自訂密碼'}</summary>
+ <p class="hint">設定後原教師專用碼將失效。請將新密碼保存在安全的地方。</p>
+ <label>${data.custom?'目前密碼':'原教師專用碼'}<input id="current" type="password" autocomplete="current-password"></label>
+ <label>新密碼（至少 10 字）<input id="newpass" type="password" maxlength="128" autocomplete="new-password"></label>
+ <label>再次輸入新密碼<input id="again" type="password" maxlength="128" autocomplete="new-password"></label>
+ <button id="change" class="primary full">儲存密碼</button></details>
  <div class="row"><select id="cls" aria-label="管理班級">${opts(data.classes)}</select><button id="refresh">更新</button></div>
  <details style="margin-top:12px"><summary>新增班級</summary><form class="row" style="margin-top:10px"><input placeholder="例如 82B" maxlength="16" required id="new"><button class="primary">新增</button></form></details></section>
  ${msg?'<p class="tag" role="status">'+msg+'</p>':''}
@@ -111,7 +149,8 @@ async function admin(name=c,expand=false,msg=''){
  <button class="full" id="copy">複製學生連結</button></section>
  <section><div class="row"><h2>已交 ${rows.length} 人</h2><h2>平均 ${avg} 分</h2></div>
  <p class="hint">未交 ${missed.length} 人　${missed.map(pad).join('、')}</p>
- ${rows.length?table(['座號','分數','留白','繳交時間'],rows.map(r=>[pad(r.seat),r.score,r.blank,new Date(r.ts).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})])):'尚無繳交紀錄'}</section>
+ ${rows.length?'<p class="hint">👁️ 查看錯題詳解　🗑️ 封存並重考</p>'+grades(rows,false,rows):'尚無繳交紀錄'}</section>
+ ${data.history.length?'<section><details><summary>重考前的成績（'+data.history.length+' 筆）</summary><p class="hint">不列入平均。重交前可還原最近一次成績。</p>'+grades(data.history,true,rows)+'</details></section>':''}
  <section><details><summary>逐格錯題統計</summary><p class="hint">錯誤人數包含留白，以全部已繳交者計算。</p>
  ${table(['題－格','答案','錯誤','留白'],data.stats.map((x,i)=>[fields[i].label,x.key,x.wrong,x.blank]))}</details></section>`)
  const seats=()=>nums.filter(n=>selected.has(n))
@@ -127,6 +166,25 @@ async function admin(name=c,expand=false,msg=''){
  redraw()
  const canLeave=()=>!dirty()||confirm('名單尚未儲存，要放棄變更嗎？')
  $('#cls').onchange=e=>{if(canLeave())run(()=>admin(e.target.value));else e.target.value=c}
+ action('#change',async()=>{
+   if(!canLeave())return
+   const password=$('#newpass').value
+   if(password!==$('#again').value)throw Error('兩次新密碼不同，請重新確認。')
+   if(!confirm('確定變更密碼？原密碼和教師專用碼將失效，其他裝置需重新登入。'))return
+   await api('password',{token:$('#current').value.trim(),password})
+   await admin(c,false,'密碼已更新，這台裝置已保持登入。')
+ })
+ document.querySelectorAll('[data-act]').forEach(button=>button.onclick=()=>run(async()=>{
+   const {act,list,index}=button.dataset,old=list==='old',r=(old?data.history:rows)[index]
+   const info={c,seat:r.seat,ts:r.ts,archive:old}
+   if(act==='view')return detail(r,await api('detail',info),old)
+   if(!canLeave())return
+   const who=c+' 班 '+pad(r.seat)+' 號（'+r.score+' 分）'
+   const gate=!cur.seats.includes(r.seat)?'此座號目前不在名單內，請先加回並開放收件。':cur.opened?'學生可以再交一次。':'本班目前停止收件，開放後才能重考。'
+   if(!confirm(act==='retake'?who+'\n確定封存原成績，讓這位學生重考？原分數暫不列入統計。\n'+gate:who+'\n還原這筆成績並取消重考？'))return
+   await api(act,info)
+   await admin(c,false,act==='retake'?who+' 已封存。'+gate:who+' 已還原。')
+ }))
  action('#refresh',()=>canLeave()&&admin(c,$('#members').open))
  action('#logout',async()=>{await api('logout',{});login()})
  action('#copy',async()=>{try{await navigator.clipboard.writeText(location.origin+'/');$('#copy').textContent='已複製學生連結'}catch{prompt('學生連結',location.origin+'/')}})

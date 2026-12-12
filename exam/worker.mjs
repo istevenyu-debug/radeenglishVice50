@@ -3,9 +3,20 @@ const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-
 const fail=(msg,status=400)=>json({error:msg},status)
 const norm=x=>x.trim().toLowerCase().replace(/\s+/g,' ')
 const digest=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x))),b=>b.toString(16).padStart(2,'0')).join('')
+const NOTES=__NOTES__
+async function derive(password,salt){
+  const enc=new TextEncoder()
+  const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits'])
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:100000,salt:enc.encode(salt)},key,256)
+  return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')
+}
 let ready
 async function init(db){
   await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS history(c TEXT,seat INTEGER,answers TEXT NOT NULL,score INTEGER,ts INTEGER,PRIMARY KEY(c,seat,ts))'),
+    db.prepare('CREATE TABLE IF NOT EXISTS credentials(id INTEGER PRIMARY KEY,salt TEXT,hash TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,version TEXT,expires INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS attempts(ip TEXT PRIMARY KEY,n INTEGER,expiry INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS classes(name TEXT PRIMARY KEY, seats TEXT NOT NULL, opened INTEGER DEFAULT 0, rev INTEGER DEFAULT 1)'),
     db.prepare('CREATE TABLE IF NOT EXISTS results(c TEXT, seat INTEGER, answers TEXT NOT NULL, score INTEGER, ts INTEGER, PRIMARY KEY(c,seat))'),
     db.prepare('INSERT OR IGNORE INTO classes(name,seats) VALUES(?,?)').bind('82A',JSON.stringify(all))
@@ -51,14 +62,70 @@ async function handle(req,env){
       .bind(seat,JSON.stringify(clean),score,Date.now(),c,seat).run()
     return r.meta.changes?json({ok:true}):fail('此座號已繳交，或老師已變更收件設定。請向老師確認。',409)
   }
+  const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )__Host-te=([a-zA-Z0-9_-]+)/)?.[1]
+  const sid=cookie?await digest(cookie):''
   if(path==='/api/logout'){
+    await db.prepare('DELETE FROM sessions WHERE id=?').bind(sid).run()
     const r=json({ok:true});r.headers.set('Set-Cookie','__Host-te=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return r
   }
+  const auth=await db.prepare('SELECT salt,hash FROM credentials WHERE id=1').first()
+  const version=auth?.hash||HASH
   const login=path==='/api/login'
-  const token=login?b.token:(req.headers.get('Cookie')||'').match(/(?:^|; )__Host-te=([a-zA-Z0-9_-]+)/)?.[1]
-  if(typeof token!=='string'||!token||await digest(token)!==HASH)return fail('請輸入教師專用碼',401)
-  if(login){
+  if(!login && (!sid || !(!auth && sid===HASH) &&
+      !await db.prepare('SELECT 1 FROM sessions WHERE id=? AND version=? AND expires>?').bind(sid,version,Date.now()).first()))
+    return fail('請重新登入教師後台',401)
+  if(login||path==='/api/password'){
+    const ip=await digest(req.headers.get('CF-Connecting-IP')||'local')
+    const now=Date.now()
+    const attempts=await db.prepare('SELECT n FROM attempts WHERE ip=? AND expiry>?').bind(ip,now).first()
+    if(attempts?.n>=8)return fail('嘗試次數過多，請 10 分鐘後再試。',429)
+    if(typeof b.token!=='string'||!b.token||b.token.length>128)return fail('請輸入目前密碼或專用碼')
+    const check=auth?await derive(b.token,auth.salt):await digest(b.token)
+    if(check!==version){
+      await db.prepare('INSERT INTO attempts VALUES(?,1,?) ON CONFLICT(ip) DO UPDATE SET n=CASE WHEN expiry<=? THEN 1 ELSE n+1 END,expiry=excluded.expiry').bind(ip,now+600000,now).run()
+      return fail('密碼或教師專用碼不正確',login?401:400)
+    }
+    let next=version
+    if(!login){
+      if(typeof b.password!=='string'||b.password.trim()!==b.password||b.password.length<10||b.password.length>128||b.password===b.token)
+        return fail('新密碼需與舊密碼不同，長度 10～128 字，首尾不留空白。')
+      const salt=crypto.randomUUID()
+      next=await derive(b.password,salt)
+      const changed=auth?await db.prepare('UPDATE credentials SET salt=?,hash=? WHERE id=1 AND hash=?').bind(salt,next,version).run():
+        await db.prepare('INSERT OR IGNORE INTO credentials VALUES(1,?,?)').bind(salt,next).run()
+      if(!changed.meta.changes)return fail('密碼已變更，請重新登入。',401)
+    }
+    const token=crypto.randomUUID()+crypto.randomUUID()
+    await db.batch([
+      db.prepare('DELETE FROM attempts WHERE ip=? OR expiry<=?').bind(ip,now),
+      db.prepare('DELETE FROM sessions WHERE expires<=? OR id=?').bind(now,sid),
+      db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await digest(token),next,now+2592000000)
+    ])
     const r=json({ok:true});r.headers.set('Set-Cookie','__Host-te='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000');return r
+  }
+  if(['/api/detail','/api/retake','/api/restore'].includes(path)){
+    if(typeof c!=='string'||!all.includes(seat)||!Number.isSafeInteger(b.ts))return fail('請重新整理成績')
+    if(path==='/api/detail'){
+      const table=b.archive===true?'history':'results'
+      const row=await db.prepare('SELECT answers,score FROM '+table+' WHERE c=? AND seat=? AND ts=?').bind(c,seat,b.ts).first()
+      if(!row)return fail('成績已變更，請更新名單。',409)
+      const a=JSON.parse(row.answers)
+      return json({score:row.score,wrong:KEY.flatMap((k,i)=>norm(a[i])===k?[]:[{i,answer:a[i],...NOTES[i]}])})
+    }
+    const args=[c,seat,b.ts]
+    if(path==='/api/restore'){
+      const restored=await db.batch([
+        db.prepare('INSERT OR IGNORE INTO results(c,seat,answers,score,ts) SELECT c,seat,answers,score,ts FROM history WHERE c=? AND seat=? AND ts=? AND ts=(SELECT max(ts) FROM history WHERE c=? AND seat=?)').bind(...args,c,seat),
+        db.prepare('DELETE FROM history WHERE c=? AND seat=? AND ts=? AND EXISTS(SELECT 1 FROM results WHERE c=? AND seat=? AND ts=?)').bind(...args,...args)
+      ])
+      return restored[0].meta.changes?json({ok:true}):fail('已有新成績或紀錄已變動，無法還原。',409)
+    }
+    // D1 batch runs both statements in a single transaction. Guard against a stale tab.
+    const moved=await db.batch([
+      db.prepare('INSERT INTO history SELECT c,seat,answers,score,ts FROM results WHERE c=? AND seat=? AND ts=?').bind(...args),
+      db.prepare('DELETE FROM results WHERE c=? AND seat=? AND ts=? AND EXISTS(SELECT 1 FROM history WHERE c=? AND seat=? AND ts=?)').bind(...args,...args)
+    ])
+    return moved[1].meta.changes?json({ok:true}):fail('成績已變更，請更新名單。',409)
   }
   if(path==='/api/admin'){
     const classes=(await db.prepare('SELECT * FROM classes ORDER BY name').all()).results
@@ -71,7 +138,8 @@ async function handle(req,env){
       a.forEach((x,i)=>{if(!x)stats[i].blank++;if(norm(x)!==KEY[i])stats[i].wrong++})
       delete row.answers
     }
-    return json({classes:classes.map(x=>({...x,seats:JSON.parse(x.seats)})),name,rows,stats})
+    const history=(await db.prepare('SELECT seat,score,ts FROM history WHERE c=? ORDER BY ts DESC').bind(name).all()).results
+    return json({history,custom:!!auth,classes:classes.map(x=>({...x,seats:JSON.parse(x.seats)})),name,rows,stats})
   }
   if(typeof c!=='string'||!/^[\p{L}\p{N}_-]{1,16}$/u.test(c))return fail('班名限中英文、數字、底線或連字號，最多 16 字')
   if(path==='/api/create'){
