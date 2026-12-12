@@ -1,0 +1,152 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貿易英文 61–70｜正式小考</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#153533;font:16px/1.55 system-ui,sans-serif}
+header{background:#103e3a;color:white}header div,main{max-width:640px;margin:auto;padding:15px}header div,.row,summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header a{color:#cef1d9;font-size:14px}section{padding:18px;background:white;border:1px solid #d9e4df;border-radius:18px;margin:0 0 14px;box-shadow:0 4px 12px #16393305}
+h1,h2,p{margin:0 0 12px}h1{font-size:25px}h2{font-size:18px}small,.hint,label{color:#536d6a;font-size:14px}
+button,input,select,.btn{border-radius:10px;border:1px solid #b7cec8;padding:10px 12px;font:inherit;min-height:46px;max-width:100%;background:white;color:inherit}
+button,.btn,summary{cursor:pointer;font-weight:650}button,.btn{background:#eef6f2;border-color:transparent;text-align:center;text-decoration:none}
+input,select,.full{width:100%;display:block;margin:5px 0 14px}.primary{color:white;background:#087264}.stop{background:#963629;color:white}
+button:disabled{opacity:.55;cursor:default}.row>*{min-width:0}.row button{flex-shrink:0}.row input{margin:0}.row select{margin:0}
+.tag{color:#096556;background:#def4e8;font-size:13px;padding:4px 9px;border-radius:20px;display:inline-block;font-weight:700}
+.warn,#err{color:#913c19;background:#fff1dc;border-radius:9px;padding:10px;margin-bottom:12px}#err{position:sticky;top:4px;z-index:2}#err:empty{display:none}
+.english{font:20px/2 Arial,sans-serif;overflow-wrap:anywhere;margin:16px 0}.english input{display:inline;width:142px;padding:7px 5px;min-height:40px;line-height:1.3;font-size:17px;margin:3px;background:#f5faf8;border-bottom:2px solid #127164}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}.seat{padding:0;color:#64716e;background:#f3f4f4;border:1px dashed #b6c3c0;font-variant-numeric:tabular-nums}
+.seat:before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:100%;border:1px solid #91a19e}
+.seat[aria-pressed=true]{background:#e1f5eb;border:1px solid #95cfbb;color:#065247}.seat[aria-pressed=true]:before{background:#088161;border-color:#088161}
+summary{list-style:none}summary:after{content:"展開 ＋";font-size:14px;color:#087264}details[open] summary:after{content:"收合 −"}
+table{width:100%;font-size:14px;border-collapse:collapse;text-align:center}td,th{padding:9px 4px;border-bottom:1px solid #e2ebe7;overflow-wrap:anywhere}th{color:#506561;background:#f4f8f6}
+.foot{position:sticky;bottom:0;padding:10px 0;background:#f1f5f4}.foot button{flex:1}
+progress{width:100%;accent-color:#087264;height:9px}.line{border-top:1px solid #dce7e4;padding:12px 0;overflow-wrap:anywhere}.line button{padding:5px 10px;min-height:38px}
+a{color:#086256}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e4a552}
+</style>
+<header><div><b>貿易英文　61–70</b><a id="switch"></a></div></header>
+<main><div id="err" role="alert"></div><div id="app">載入中…</div></main>
+<script>
+const Q=__Q__, $=s=>document.querySelector(s), app=$('#app'),teacher=location.pathname==='/teacher',nums=Array.from({length:35},(_,i)=>i+1)
+const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
+const fields=Q.flatMap(([id,zh,en],i)=>Array.from(en.matchAll(/\{(\d+)\}/g),(_,j)=>({i,label:id+'-'+(j+1)})))
+let c='',seat=0,a=[],busy=false
+$('#switch').href=teacher?'/':'/teacher';$('#switch').textContent=teacher?'學生入口':'教師入口'
+function show(html){$('#err').textContent='';app.innerHTML=html;scrollTo(0,0)}
+function error(e){$('#err').textContent=e.message||String(e)}
+async function api(path,body){
+ const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const v=await r.json()
+ if(!r.ok){if(r.status===401&&teacher)login();throw Error(v.error)}
+ return v
+}
+async function run(fn){
+ if(busy)return
+ busy=true;app.inert=true;$('#err').textContent=''
+ try{await fn()}catch(e){error(e)}finally{busy=false;app.inert=false}
+}
+const action=(id,fn)=>$(id).onclick=()=>run(fn)
+const form=fn=>$('form').onsubmit=e=>{e.preventDefault();run(fn)}
+function login(){
+ show('<section><h1>教師登入</h1><form><label>教師專用碼<input type="password" id="pin" required autocomplete="current-password"></label><button class="primary full">登入教師後台</button></form><small>這台裝置會記住登入 30 天。公用電腦使用完請登出。</small></section>')
+ form(async()=>{await api('login',{token:$('#pin').value.trim()});await admin()})
+}
+const opts=list=>list.map(x=>'<option value="'+esc(x.name)+'" '+(x.name===c?'selected':'')+'>'+esc(x.name)+(x.opened?' · 收件中':' · 未開放')+'</option>').join('')
+async function home(){
+ const list=await api('classes')
+ show(`<section><span class="tag">正式小考 · 僅能交卷一次</span><h1>貿易英文 61–70</h1>
+ <p>9 句共 20 格，每格 5 分。可留白，未填計 0 分。</p><form><label>班級<select required id="cls"><option value="">請選班級</option>${opts(list)}</select></label>
+ <label>座號<input id="seat" placeholder="例如 08" required maxlength="2" inputmode="numeric" pattern="[0-9]{1,2}" autocomplete="off"></label>
+ <button class="primary full">進入作答</button></form><small>請確認班級、座號是自己的。若老師剛開放收件，可直接進入。</small></section>
+ <section><h2>自主練習</h2><a href="https://trade-english-61-70.istevenyu.workers.dev/">字卡、三組練習與詳解 ↗</a></section>`)
+ form(async()=>{
+   c=$('#cls').value;seat=Number($('#seat').value)
+   await api('enter',{c,seat})
+   a=Array(20).fill('');question(0)
+ })
+}
+const who=()=>esc(c)+' 班 · '+pad(seat)+' 號'
+function question(i,edit=false){
+ const [id,zh,en]=Q[i]
+ const sentence=en.replace(/\{(\d+)\}/g,(_,n)=>'<input aria-label="第 '+fields[n].label+' 格" data-n="'+n+'" placeholder="'+fields[n].label+'" value="'+esc(a[n])+'" maxlength="120" autocomplete="off" spellcheck="false" autocapitalize="none">')
+ show(`<section><div class="row"><b>${who()}</b><small id="cnt"></small></div><progress value="${i+1}" max="9"></progress>
+ <p class="hint">第 ${i+1} / 9 句　｜　原題 ${id}</p><h2>${zh}</h2><div class="english">${sentence}</div>
+ <div class="row"><button id="prev">${i?'上一題':'更換身分'}</button><button class="primary" id="next">${edit||i===8?'覆核答案':'下一題'}</button></div>
+ ${!edit&&i<8?'<button class="full" id="review">查看全部答案並交卷</button>':''}</section>`)
+ const count=()=>$('#cnt').textContent='已填 '+a.filter(x=>x.trim()).length+' / 20 格'
+ count()
+ document.querySelectorAll('[data-n]').forEach(x=>x.oninput=()=>{a[x.dataset.n]=x.value;count()})
+ action('#prev',()=>{if(i)question(i-1);else if(confirm('更換身分會清除這次輸入，確定返回？'))return home()})
+ action('#next',()=>edit||i===8?review():question(i+1))
+ if($('#review'))action('#review',review)
+}
+function review(){
+ a=a.map(x=>x.trim())
+ const gaps=fields.filter((_,n)=>!a[n])
+ show(`<section><h1>交卷前覆核</h1><p>${who()}　已填 ${20-gaps.length} / 20 格</p>
+ ${gaps.length?'<div class="warn">未填 '+gaps.length+' 格，每格 0 分。點選題號可補填。<br>'+gaps.map(x=>'<button data-q="'+x.i+'">'+x.label+'</button>').join(' ')+'</div>':''}
+ ${Q.map(([id,zh],i)=>'<div class="line"><div class="row"><b>原題 '+id+'</b><button data-q="'+i+'">修改</button></div><small>'+zh+'</small>'+fields.map((x,n)=>x.i===i?'<div>'+x.label+'　'+(esc(a[n])||'<strong style="color:#a54b24">未填</strong>')+'</div>':'').join('')+'</div>').join('')}</section>
+ <div class="row foot"><button id="back">返回修改</button><button class="primary" id="send">確認交卷${gaps.length?'（缺 '+gaps.length+' 格）':''}</button></div>`)
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>question(+b.dataset.q,true))
+ action('#back',()=>question(gaps[0]?.i||0,true))
+ action('#send',async()=>{
+   if(!confirm(c+' 班 '+pad(seat)+' 號，'+(gaps.length?'未填 '+gaps.length+' 格，留白計 0 分。':'')+'正式交卷後不能修改或再交，確定送出？'))return
+   await api('submit',{c,seat,answers:a});a=[]
+   show('<section><span class="tag">收件成功</span><h1>'+who()+' 已繳交</h1><p>本次小考已鎖定。</p><a href="/">回學生入口</a></section>')
+ })
+}
+async function admin(name=c,expand=false,msg=''){
+ const data=await api('admin',{c:name})
+ c=data.name
+ const cur=data.classes.find(x=>x.name===c),rows=data.rows,selected=new Set(cur.seats)
+ const missed=cur.seats.filter(n=>!rows.some(x=>x.seat===n))
+ const avg=rows.length?(rows.reduce((s,x)=>s+x.score,0)/rows.length).toFixed(1):'—'
+ const table=(head,body)=>'<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ show(`<section><div class="row"><h1>正式小考管理</h1><button id="logout">登出</button></div>
+ <div class="row"><select id="cls" aria-label="管理班級">${opts(data.classes)}</select><button id="refresh">更新</button></div>
+ <details style="margin-top:12px"><summary>新增班級</summary><form class="row" style="margin-top:10px"><input placeholder="例如 82B" maxlength="16" required id="new"><button class="primary">新增</button></form></details></section>
+ ${msg?'<p class="tag" role="status">'+msg+'</p>':''}
+ <section><div class="row"><b>${esc(c)} · ${cur.opened?'收件中':'停止收件'}</b><button id="gate" class="${cur.opened?'stop':'primary'}">${cur.opened?'停止收件':'開放收件'}</button></div><hr style="border:0;border-top:1px solid #dfebe6;margin:16px 0">
+ <details id="members" ${expand?'open':''}><summary><span>班級成員　<span id="size" class="tag"></span></span></summary>
+ <p class="hint">綠點為成員，空心為缺號。點座號即可切換。</p><div class="row"><button id="all">全選</button><button id="none">全部取消</button></div>
+ <div class="grid">${nums.map(n=>'<button class="seat" data-seat="'+n+'">'+pad(n)+'</button>').join('')}</div>
+ <button id="save" class="full primary">儲存名單</button><small>調整名單不會刪除已繳交的成績。</small></details>
+ <button class="full" id="copy">複製學生連結</button></section>
+ <section><div class="row"><h2>已交 ${rows.length} 人</h2><h2>平均 ${avg} 分</h2></div>
+ <p class="hint">未交 ${missed.length} 人　${missed.map(pad).join('、')}</p>
+ ${rows.length?table(['座號','分數','留白','繳交時間'],rows.map(r=>[pad(r.seat),r.score,r.blank,new Date(r.ts).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})])):'尚無繳交紀錄'}</section>
+ <section><details><summary>逐格錯題統計</summary><p class="hint">錯誤人數包含留白，以全部已繳交者計算。</p>
+ ${table(['題－格','答案','錯誤','留白'],data.stats.map((x,i)=>[fields[i].label,x.key,x.wrong,x.blank]))}</details></section>`)
+ const seats=()=>nums.filter(n=>selected.has(n))
+ const dirty=()=>seats().join()!=cur.seats.join()
+ const redraw=()=>{
+   document.querySelectorAll('.seat').forEach(b=>b.setAttribute('aria-pressed',selected.has(+b.dataset.seat)))
+   $('#size').textContent=selected.size+' 人'+(dirty()?' · 未儲存':'')
+   $('#save').disabled=!dirty()||!selected.size
+ }
+ document.querySelectorAll('.seat').forEach(b=>b.onclick=()=>{const n=+b.dataset.seat;if(selected.has(n))selected.delete(n);else selected.add(n);redraw()})
+ $('#all').onclick=()=>{nums.forEach(n=>selected.add(n));redraw()}
+ $('#none').onclick=()=>{selected.clear();redraw()}
+ redraw()
+ const canLeave=()=>!dirty()||confirm('名單尚未儲存，要放棄變更嗎？')
+ $('#cls').onchange=e=>{if(canLeave())run(()=>admin(e.target.value));else e.target.value=c}
+ action('#refresh',()=>canLeave()&&admin(c,$('#members').open))
+ action('#logout',async()=>{await api('logout',{});login()})
+ action('#copy',async()=>{try{await navigator.clipboard.writeText(location.origin+'/');$('#copy').textContent='已複製學生連結'}catch{prompt('學生連結',location.origin+'/')}})
+ form(async()=>{if(!canLeave())return;const n=$('#new').value.trim().toUpperCase();await api('create',{c:n});await admin(n,true,'班級已新增，請確認名單。')})
+ async function save(opened,toggle){
+   if(!selected.size)throw Error('請至少選一名學生')
+   if(toggle&&!confirm(c+' 班 '+selected.size+' 人，'+(dirty()?'同時儲存名單並':'')+(opened?'開放':'停止')+'收件？'))return
+   await api('save',{c,seats:seats(),opened,rev:cur.rev})
+   await admin(c,$('#members').open,toggle?'已更新收件設定':'已儲存名單')
+ }
+ action('#save',()=>save(!!cur.opened,false))
+ action('#gate',()=>save(!cur.opened,true))
+}
+async function start(){
+ if(!teacher)return home()
+ if(location.hash.length>1){
+   const token=location.hash.slice(1);history.replaceState(null,'','/teacher')
+   await api('login',{token})
+ }
+ try{await admin()}catch(e){if(!$('#pin'))throw e}
+}
+run(start)
+</script></html>

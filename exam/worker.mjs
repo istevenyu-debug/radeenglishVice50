@@ -1,0 +1,88 @@
+const KEY=__KEY__, HASH='__HASH__', all=Array.from({length:35},(_,i)=>i+1)
+const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}})
+const fail=(msg,status=400)=>json({error:msg},status)
+const norm=x=>x.trim().toLowerCase().replace(/\s+/g,' ')
+const digest=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x))),b=>b.toString(16).padStart(2,'0')).join('')
+let ready
+async function init(db){
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS classes(name TEXT PRIMARY KEY, seats TEXT NOT NULL, opened INTEGER DEFAULT 0, rev INTEGER DEFAULT 1)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS results(c TEXT, seat INTEGER, answers TEXT NOT NULL, score INTEGER, ts INTEGER, PRIMARY KEY(c,seat))'),
+    db.prepare('INSERT OR IGNORE INTO classes(name,seats) VALUES(?,?)').bind('82A',JSON.stringify(all))
+  ])
+}
+async function handle(req,env){
+  const url=new URL(req.url), path=url.pathname
+  if(!path.startsWith('/api/')){
+    if(path!=='/' && path!=='/teacher')return new Response('Not found',{status:404})
+    const r=await env.ASSETS.fetch(new Request(url.origin+'/',req))
+    const res=new Response(r.body,r)
+    res.headers.set('Cache-Control','no-store')
+    res.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+    res.headers.set('Referrer-Policy','no-referrer')
+    return res
+  }
+  if(!env.DB)return fail('資料庫尚未連接',503)
+  const db=env.DB
+  await (ready??=init(db).catch(e=>{ready=null;throw e}))
+  if(path==='/api/classes'&&req.method==='GET')
+    return json((await db.prepare('SELECT name,opened FROM classes ORDER BY name').all()).results)
+  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail('請由本站操作',403)
+  const body=await req.text()
+  if(body.length>20000)return fail('資料過長')
+  let b
+  try{b=JSON.parse(body)}catch{return fail('格式錯誤')}
+  if(!b||typeof b!=='object')return fail('格式錯誤')
+  const {c,seat,answers,seats,opened,rev}=b
+  if(path==='/api/enter'||path==='/api/submit'){
+    if(typeof c!=='string'||!all.includes(seat))return fail('請選班級並輸入 01～35 號')
+    const row=await db.prepare('SELECT opened,seats FROM classes WHERE name=?').bind(c).first()
+    if(!row?.opened)return fail('已停止收件，請聯絡老師。')
+    if(!JSON.parse(row.seats).includes(seat))return fail('座號不在本班名單內，請向老師確認。')
+    if(path==='/api/enter'){
+      const done=await db.prepare('SELECT 1 FROM results WHERE c=? AND seat=?').bind(c,seat).first()
+      return done?fail('此座號已繳交，無法重複作答。'):json({ok:true})
+    }
+    if(!Array.isArray(answers)||answers.length!==20||answers.some(a=>typeof a!=='string'||a.length>120))return fail('答案格式有誤')
+    const clean=answers.map(x=>x.trim())
+    const score=KEY.reduce((n,k,i)=>n+(norm(clean[i])===k?5:0),0)
+    const r=await db.prepare(`INSERT OR IGNORE INTO results(c,seat,answers,score,ts)
+      SELECT name,?,?,?,? FROM classes WHERE name=? AND opened=1 AND EXISTS(SELECT 1 FROM json_each(classes.seats) WHERE value=?)`)
+      .bind(seat,JSON.stringify(clean),score,Date.now(),c,seat).run()
+    return r.meta.changes?json({ok:true}):fail('此座號已繳交，或老師已變更收件設定。請向老師確認。',409)
+  }
+  if(path==='/api/logout'){
+    const r=json({ok:true});r.headers.set('Set-Cookie','__Host-te=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0');return r
+  }
+  const login=path==='/api/login'
+  const token=login?b.token:(req.headers.get('Cookie')||'').match(/(?:^|; )__Host-te=([a-zA-Z0-9_-]+)/)?.[1]
+  if(typeof token!=='string'||!token||await digest(token)!==HASH)return fail('請輸入教師專用碼',401)
+  if(login){
+    const r=json({ok:true});r.headers.set('Set-Cookie','__Host-te='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000');return r
+  }
+  if(path==='/api/admin'){
+    const classes=(await db.prepare('SELECT * FROM classes ORDER BY name').all()).results
+    const name=classes.find(x=>x.name===c)?.name||classes[0].name
+    const rows=(await db.prepare('SELECT seat,score,answers,ts FROM results WHERE c=? ORDER BY seat').bind(name).all()).results
+    const stats=KEY.map(k=>({key:k,blank:0,wrong:0}))
+    for(const row of rows){
+      const a=JSON.parse(row.answers)
+      row.blank=a.filter(x=>!x).length
+      a.forEach((x,i)=>{if(!x)stats[i].blank++;if(norm(x)!==KEY[i])stats[i].wrong++})
+      delete row.answers
+    }
+    return json({classes:classes.map(x=>({...x,seats:JSON.parse(x.seats)})),name,rows,stats})
+  }
+  if(typeof c!=='string'||!/^[\p{L}\p{N}_-]{1,16}$/u.test(c))return fail('班名限中英文、數字、底線或連字號，最多 16 字')
+  if(path==='/api/create'){
+    const r=await db.prepare('INSERT OR IGNORE INTO classes(name,seats) VALUES(?,?)').bind(c,JSON.stringify(all)).run()
+    return r.meta.changes?json({ok:true}):fail('班級已存在')
+  }
+  if(path==='/api/save'){
+    if(!Array.isArray(seats)||!seats.length||new Set(seats).size!==seats.length||seats.some(n=>!all.includes(n))||typeof opened!=='boolean'||!Number.isInteger(rev))return fail('請至少選一名學生')
+    const r=await db.prepare('UPDATE classes SET seats=?,opened=?,rev=rev+1 WHERE name=? AND rev=?').bind(JSON.stringify(seats),+opened,c,rev).run()
+    return r.meta.changes?json({ok:true}):fail('設定已變動，請重新整理後再試。',409)
+  }
+  return fail('無此操作',404)
+}
+export default {async fetch(req,env){try{return await handle(req,env)}catch{return fail('連線暫時異常，請稍後再試。',503)}}}
