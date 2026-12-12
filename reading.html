@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貿易英文 51–70｜完整中英對照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#173c39;font:16px/1.55 system-ui,"Noto Sans CJK TC",sans-serif}
+main{max-width:760px;padding:0 14px 24px;margin:auto}
+header,nav,.head,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{margin:15px 0 4px}h1{margin:0;font-size:22px}a{color:#006556;text-decoration:none;font-weight:600}
+p{margin:0}small{color:#516862;font-size:14px}
+nav{position:sticky;top:0;background:#f3f6f5;padding:10px 0;z-index:1}
+button,nav a,footer a{font:inherit;color:#12594e;background:#e3f1ec;border:0;border-radius:10px;cursor:pointer;padding:10px;min-height:43px}
+nav>*{flex:1;text-align:center;font-weight:600}nav button{background:#105b50;color:white}
+h2{font-size:18px;margin:8px 0;scroll-margin-top:76px}article{background:white;margin-bottom:10px;padding:14px 16px;border:1px solid #d8e6df;border-radius:15px;overflow-wrap:anywhere}
+.head strong{background:#105b50;color:white;padding:2px 10px;border-radius:8px}.head button{padding:6px 10px;min-height:38px;font-size:14px}
+.en{margin:8px 0 5px;font:19px/1.62 Arial,sans-serif;color:#182f39}
+.word{display:inline;font:inherit;font-weight:bold;border-radius:4px;padding:1px 0;min-height:0;color:#095c50;background:#d9f5e7}
+.word[aria-expanded=false]{background:#fff3d8;color:#885c21;font:15px/1.7 system-ui;border-bottom:2px solid #d99937;padding:0 13px}
+details{margin-top:9px}summary{color:#106353;cursor:pointer;font-size:14px;padding:5px 0}
+.term{border-top:1px solid #dfebe6;padding:10px 0}.term p{margin:4px 0}.term strong{color:#14594d}
+footer{margin:16px 0}footer a{flex:1;text-align:center;font-weight:600}
+aside{font-size:14px;color:#516862;margin:10px 0}.print{display:none}
+@media(max-width:390px){nav button,nav a,header a,footer a{font-size:14px;padding:10px 4px}h1{font-size:20px}}
+@page{size:A4;margin:14mm 15mm}
+@media print{
+ *{print-color-adjust:exact}body{background:white}main{padding:0;max-width:none}
+ header,nav,details,footer,.head button,main>small,aside{display:none!important}
+ .print{display:block;color:#516862;font-size:10pt}
+ section+section{break-before:page}h2{font-size:17pt;border-bottom:2px solid #105b50;padding-bottom:6pt;margin:0 0 4pt}
+ article{padding:7pt 0 7pt 31pt;border:0;border-bottom:1px solid #d8e6df;border-radius:0;position:relative;break-inside:avoid;margin:0}
+ .head{position:absolute;left:0;top:9pt}.head strong{font-size:10pt;padding:1pt 5pt;border-radius:4pt}
+ .en{font-size:13pt;line-height:1.45;margin:0 0 2pt}.zh{font-size:11pt;line-height:1.5}
+ .word{background:none;text-decoration:underline;text-underline-offset:2pt;color:#075549}
+}
+</style>
+<main>
+<header><h1>貿易英文 51–70</h1><a href="/menu/">回總目錄</a></header>
+<small>共 19 句、48 格。點選標示的單字或片語，就能遮住或揭曉答案。</small>
+<nav><a href="#n51">51–60 句</a><a href="#n61">61–70 句</a><button id="toggle">遮住答案</button></nav>
+<div id="list"></div>
+<footer><a href="/menu/#51">51–60 練習</a><a href="/menu/#61">61–70 練習</a><a href="/menu/#mix">綜合卷</a></footer>
+</main>
+<script>
+const data=__READING__
+const esc=s=>String(s).replace(/[&<>"]/g,x=>'&#'+x.charCodeAt(0)+';')
+function entry(q){
+ const en=q.template.replace(/\{(\d+)\}/g,(_,i)=>'<button class="word" aria-expanded="true" data-term="'+esc(q.answers[i])+'" data-slot="'+(+i+1)+'">'+esc(q.answers[i])+'</button>')
+ const items=q.items.map(x=>'<div class="term"><strong>'+esc(x.card)+'</strong>　'+esc(x.meaning)+'<p>'+esc(x.note)+'</p><p>'+esc(x.key)+'</p><small>'+esc(x.example)+'</small></div>').join('')
+ return '<article><div class="head"><strong>'+q.id+'</strong><button data-say="'+q.id+'" aria-label="朗讀第 '+q.id+' 句">▶ 朗讀</button></div><p class="en" lang="en">'+en+'</p><p class="zh">'+esc(q.zh)+'</p><details><summary>單字與片語詳解（'+q.items.length+'）</summary>'+items+'</details></article>'
+}
+document.querySelector('#list').innerHTML=[51,61].map(n=>'<section><h2 id="n'+n+'">貿易英文　'+n+'–'+(n+9)+' 句<span class="print">中英對照　／　24 格填空重點'+(n===61?'　／　原卷缺第 68 題':'')+'</span></h2>'+data.filter(q=>q.id>=n&&q.id<n+10).map(q=>(q.id===69?'<aside>第 68 題原卷缺號，接續第 69 題。</aside>':'')+entry(q)).join('')+'</section>').join('')
+const toggle=document.querySelector('#toggle'),words=[...document.querySelectorAll('.word')]
+function reveal(b,on){
+ b.setAttribute('aria-expanded',String(on))
+ b.textContent=on?b.dataset.term:'第 '+b.dataset.slot+' 格'
+}
+function setAll(on){
+ words.forEach(b=>reveal(b,on))
+ if(!on)document.querySelectorAll('details').forEach(d=>d.open=false)
+ toggle.textContent=on?'遮住答案':'顯示答案'
+}
+words.forEach(b=>b.onclick=()=>{reveal(b,b.getAttribute('aria-expanded')!=='true');toggle.textContent=words.some(w=>w.getAttribute('aria-expanded')==='false')?'顯示答案':'遮住答案'})
+toggle.onclick=()=>setAll(toggle.textContent==='顯示答案')
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{
+ if(!('speechSynthesis' in window))return alert('這台裝置沒有可用的語音朗讀。')
+ const u=new SpeechSynthesisUtterance(data.find(q=>q.id===+b.dataset.say).full)
+ u.lang='en-US';u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u)
+})
+</script></html>

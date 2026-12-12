@@ -2,7 +2,7 @@ from pathlib import Path
 import json,re,hashlib,zipfile,sys,subprocess
 from mixed import compile_papers
 subprocess.run([sys.executable,'build-menu.py'],cwd='..',check=True)
-pages={('/menu/'+str(f.parent.relative_to('../pages/menu'))+'/').replace('/./','/'):f.read_text() for f in Path('../pages/menu').glob('**/index.html') if f.parent.name in ('menu','51','61')}
+pages={('/menu/'+str(f.parent.relative_to('../pages/menu'))+'/').replace('/./','/'):f.read_text() for f in Path('../pages/menu').glob('**/index.html') if f.parent.name in ('menu','51','61','reading')}
 titles=json.loads(re.search(r'const titles=(.*)',pages['/menu/'])[1])
 papers=compile_papers()
 src=Path('../trade-english-61-70.html').read_text()

@@ -54,12 +54,12 @@ function render(){
   document.querySelector('#paper').onchange=e=>{if(e.target.value)location.assign('/?paper='+e.target.value)}
  }else if(units.includes(start)){
   const ready=!!exams[start]
-  app.innerHTML='<h1>第 '+start+'–'+(start+9)+' 句</h1><p>'+(ready?'練習可先看字卡，正式小考依老師收件設定開放。':'本單元尚未開放。')+'</p><div class="stack">'+
+  app.innerHTML='<h1>第 '+start+'–'+(start+9)+' 句</h1><p>'+(ready?'<a href="/menu/reading/#n'+start+'">看完整中英對照與填空重點 →</a>':'本單元尚未開放。')+'</p><div class="stack">'+
    names.map((name,i)=>item('0'+(i+1),'練習'+name,ready?'字卡與填空':'未開放',ready?'/menu/'+start+'/?set='+(i+1):null)).join('')+
    item('考','正式小考',ready?(start===51?'原小考站':'20 格'):'未開放',exams[start],'exam')+'</div>'
  }else{
   back.hidden=true
-  app.innerHTML='<h1>第 51–110 句</h1><p>依原題號分組，缺號不跨單元遞補。</p><div class="stack">'+units.map((n,i)=>item('0'+(i+1),'第 '+n+'–'+(n+9)+' 句',exams[n]?'練習與小考':'未開放','#'+n,exams[n]?'':'soon')).join('')+
+  app.innerHTML='<h1>第 51–110 句</h1><p><a href="/menu/reading/">51–70 完整中英對照 · 19 句／48 格 →</a></p><div class="stack">'+units.map((n,i)=>item('0'+(i+1),'第 '+n+'–'+(n+9)+' 句',exams[n]?'練習與小考':'未開放','#'+n,exams[n]?'':'soon')).join('')+
     item('綜','綜合卷','15 卷 · 選卷','#mix','mix')+'</div>'
  }
  window.scrollTo(0,0)

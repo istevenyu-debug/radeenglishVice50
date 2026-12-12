@@ -18,6 +18,19 @@ with sync_playwright() as pw:
     root=f'http://127.0.0.1:{server.server_port}/menu/'
     p.goto(root)
     assert p.locator('.item').count()==7
+    p.click('a[href="/menu/reading/"]')
+    assert p.locator('article').count()==19 and p.locator('.word').count()==48
+    assert p.locator('.term').count()==48
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.click('#toggle')
+    assert p.locator('.word[aria-expanded=false]').count()==48
+    p.locator('.word').first.click()
+    assert p.locator('.word').first.inner_text()=='requested'
+    p.click('#toggle')
+    assert p.locator('.word[aria-expanded=true]').count()==48
+    p.locator('summary').last.click()
+    assert p.locator('.term:visible').count()==2
+    p.goto(root)
     for start in range(51,110,10):
         p.click(f'[href="#{start}"]')
         p.wait_for_selector('.exam')

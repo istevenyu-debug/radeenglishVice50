@@ -51,6 +51,7 @@ with sync_playwright() as p:
  assert post('retake',c='82B',seat=8,ts=1)==401
  assert post('detail',c='82B',seat=8,ts=1)==401
  t.click('[aria-label="08 號錯題詳解"]')
+ t.wait_for_selector('dialog[open]')
  assert '未填' in t.inner_text('dialog') and 'comparison' in t.inner_text('dialog')
  t.click('#close')
  t.click('[aria-label="08 號重考"]')
@@ -68,6 +69,7 @@ with sync_playwright() as p:
  t.click('#refresh')
  t.get_by_text('平均 50.0 分').wait_for()
  t.click('[aria-label="08 號錯題詳解"]')
+ t.wait_for_selector('dialog[open]')
  assert '全部答對' in t.inner_text('dialog')
  t.click('#close')
  t.click('#security summary')
