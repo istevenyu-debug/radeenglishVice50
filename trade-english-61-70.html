@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#155c4d">
+<title>貿易英文 61–70｜三次練習</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#f4f6f1;color:#20372f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif}
+body{min-height:100dvh}
+header{position:sticky;top:0;z-index:20;background:#f4f6f1ee;backdrop-filter:blur(8px);border-bottom:1px solid #dce4dc;padding:10px 12px}
+header .bar{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-size:16px}.pill{font-size:11px;background:#e8f2ec;color:#155c4d;padding:5px 8px;border-radius:99px;font-weight:800}
+.wrap{max-width:900px;margin:auto;padding:12px 11px 64px}
+.hero,.card,.set{background:#fff;border:1px solid #dce4dc;border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:0 7px 22px #00000008}
+.hero h1{font-size:24px;margin:0 0 6px}.hero p{margin:4px 0}.muted,.small{color:#6b786f;font-size:12px}
+.sets{display:grid;grid-template-columns:1fr;gap:9px}.set h2{font-size:18px;margin:0 0 4px}.count{font-size:12px;color:#51645a;margin-bottom:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.actions .wide{grid-column:1/-1}
+.btn{appearance:none;border:1px solid #cbd8cf;border-radius:11px;padding:9px 11px;background:white;color:#155c4d;font-weight:800;min-height:42px;cursor:pointer}
+.btn.primary{background:#155c4d;color:#fff;border-color:#155c4d}.btn.soft{background:#eef5f0}.btn.full{width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:8px}
+.qnum{font-weight:900;color:#155c4d}.zh{font-size:16px;font-weight:800;line-height:1.5;margin:6px 0 10px}
+.sentence{font:19px/1.75 Arial,sans-serif;margin:8px 0 12px}
+.blank{width:122px;max-width:67vw;border:0;border-bottom:2px solid #65756c;background:#f1f3ee;padding:7px 6px;margin:3px;border-radius:7px;font:16px Arial,sans-serif;text-align:center}
+.blank.ok{background:#edf8f0;border-bottom-color:#4f9369}.blank.bad{background:#fff0ed;border-bottom-color:#be6c5d}
+.feedback{margin-top:10px;padding:10px;border-radius:11px;background:#f1f5ef;line-height:1.5}.answer{font-family:Arial,sans-serif;font-weight:800}
+.explain{margin-top:9px;border-top:1px dashed #d3ddd6;padding-top:8px}.explain h4{margin:6px 0 3px;color:#155c4d}.explain p{margin:2px 0;line-height:1.5;font-size:13px}
+.audioBtn{border:0;border-radius:50%;width:42px;height:42px;background:#155c4d;color:white;font-size:18px;display:inline-flex;align-items:center;justify-content:center}
+.score{font-size:54px;font-weight:900;color:#155c4d;text-align:center}.center{text-align:center}
+
+/* 手機一頁一張字卡 */
+.flashWrap{height:calc(100dvh - 120px);min-height:0;max-height:650px;display:flex;flex-direction:column}
+.flashCard{flex:1;background:#fff;border:1px solid #dce4dc;border-radius:20px;padding:18px 16px;box-shadow:0 10px 28px #0000000b;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+.flashHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.flashTerm{font:800 clamp(26px,8vw,38px)/1.12 Arial,sans-serif;color:#153e34;word-break:break-word}
+.flashIpa{font:15px/1.4 Arial,sans-serif;color:#67766d;margin-top:6px}
+.flashZh{font-size:clamp(20px,6vw,28px);font-weight:900;line-height:1.35;margin:18px 0 12px}
+.flashLabel{font-size:12px;font-weight:900;color:#155c4d;margin-bottom:4px}
+.flashKey,.flashEx{background:#f7faf7;border:1px solid #dce4dc;border-radius:12px;padding:10px 11px;font-size:14px;line-height:1.45;margin-top:8px}
+.flashEx{font-family:Arial,"Microsoft JhengHei",sans-serif}
+.flashFoot{margin-top:10px;display:flex;justify-content:space-between;align-items:center;color:#718078;font-size:12px}
+.flashNav{display:grid;grid-template-columns:1fr auto 1fr;gap:7px;align-items:center;margin-top:9px}.flashNav .n{text-align:center;font-weight:900;font-size:13px}
+
+.detail-q{border-left:4px solid #155c4d;padding-left:11px;margin:16px 0}.detail-q h3{margin:0 0 5px}.detail-q .en{font:16px/1.55 Arial,sans-serif}.term{background:#f8faf6;border:1px solid #dce4dc;border-radius:11px;padding:10px;margin:7px 0}.term b{color:#155c4d}
+.teacher-note{background:#fff8df;border:1px solid #ead79b;border-radius:11px;padding:10px;margin:9px 0;font-size:13px;line-height:1.5}
+.links{display:grid;gap:7px}.linkbox{background:#f7faf7;border:1px solid #dce4dc;border-radius:11px;padding:9px;word-break:break-all;font-size:12px}
+.badge{display:inline-block;padding:4px 7px;border-radius:99px;background:#eef5f0;color:#155c4d;font-size:11px;font-weight:800;margin-right:4px}
+
+@media(max-width:390px){
+  header{padding:8px 10px}.wrap{padding:9px 8px 54px}
+  .flashWrap{height:calc(100dvh - 110px);min-height:0}
+  .flashCard{padding:14px 13px}
+  .flashZh{margin:13px 0 9px}
+  .flashKey,.flashEx{padding:8px 9px;font-size:13px;margin-top:6px}
+  .audioBtn{width:38px;height:38px}
+}
+@media(min-width:720px){.sets{grid-template-columns:repeat(3,1fr)}.actions{grid-template-columns:1fr}.actions .wide{grid-column:auto}.wrap{padding-top:18px}.flashWrap{max-width:600px;margin:auto}}
+</style>
+</head>
+<body>
+<header><div class="bar"><b>TE70｜貿易英文 61–70</b><span class="pill" id="modePill">學生練習</span></div></header>
+<main class="wrap" id="app"></main>
+<script id="qdata" type="application/json">[{"id":61,"zh":"本公司專門生產時尚和負擔得起的鞋。","template":"We {0} in fashionable and {1} footwear.","full":"We specialize in fashionable and affordable footwear.","answers":["specialize","affordable"],"items":[{"term":"specialize","card":"specialize in","ipa":"/ˈspeʃəlaɪz ɪn/","meaning":"專精於；專門從事","key":"specialize in footwear＝專營鞋類","example":"We specialize in office equipment.（我們專營辦公設備。）","note":"v.；specialize in + 名詞或 V-ing，表示專門從事。"},{"term":"affordable","card":"affordable","ipa":"/əˈfɔːrdəbəl/","meaning":"負擔得起的；價格實惠的","key":"affordable prices＝實惠的價格","example":"We offer affordable products.（我們提供價格實惠的商品。）","note":"adj.；afford 為動詞「負擔得起」，affordable 修飾 footwear。"}]},{"id":62,"zh":"我們的價格與他們比起來，相對的較低。","template":"Our prices are {0} low in {1} with {2}.","full":"Our prices are relatively low in comparison with theirs.","answers":["relatively","comparison","theirs"],"items":[{"term":"relatively","card":"relatively","ipa":"/ˈrelətɪvli/","meaning":"相對地","key":"relatively low＝相對較低","example":"Our prices are relatively low.（我們的價格相對較低。）","note":"adv.；副詞修飾形容詞 low；relative 為形容詞。"},{"term":"comparison","card":"in comparison with","ipa":"/ɪn kəmˈpærɪsən wɪð/","meaning":"與……比較","key":"compare A with B＝將 A 與 B 比較","example":"Our prices are low in comparison with theirs.（我們的價格與他們相比較低。）","note":"n.；comparison 為名詞，compare 為動詞。固定搭配 in comparison with。"},{"term":"theirs","card":"theirs","ipa":"/ðerz/","meaning":"他們的（東西）","key":"their prices＝theirs","example":"Our prices are lower than theirs.（我們的價格比他們的低。）","note":"pron.；所有格代名詞，代替 their prices，後面不再接名詞。"}]},{"id":63,"zh":"建議您到我們洛杉磯的展示室參觀，您可以看見各式各樣的機組。","template":"May we suggest that you visit our {0} in Los Angeles {1} you can see a wide {2} of units?","full":"May we suggest that you visit our showrooms in Los Angeles where you can see a wide range of units?","answers":["showrooms","where","range"],"items":[{"term":"showrooms","card":"showrooms","ipa":"/ˈʃoʊruːmz/","meaning":"展示室（複數）","key":"visit our showrooms＝參觀展示室","example":"Please visit our showroom.（歡迎參觀我們的展示室。）","note":"n.；showroom 是展示商品的場所；本句使用複數。"},{"term":"where","card":"where","ipa":"/wer/","meaning":"在那裡；關係副詞","key":"a showroom where…＝一間可在其中……的展示室","example":"Visit the showroom where we display our products.（請參觀我們展示商品的展示室。）","note":"adv.；where 引導關係子句，說明前面的地點。"},{"term":"range","card":"a wide range of","ipa":"/ə waɪd reɪndʒ əv/","meaning":"各式各樣的；廣泛的","key":"a wide range of products＝各式商品","example":"We offer a wide range of products.（我們提供各式各樣的商品。）","note":"n.；range 在此指種類或範圍。a wide range of + 名詞。"}]},{"id":64,"zh":"我們有興趣進口瑞士起司，如收到最新型錄及價目表將表達感激。","template":"We are interested in {0} Swiss cheese and would appreciate receiving your {1} {2} and export {3}.","full":"We are interested in importing Swiss cheese and would appreciate receiving your current catalog and export price list.","answers":["importing","current","catalog","price list"],"items":[{"term":"importing","card":"interested in importing","ipa":"/ˈɪntrəstɪd ɪn ɪmˈpɔːrtɪŋ/","meaning":"有興趣進口","key":"be interested in + V-ing＝對……有興趣","example":"We are interested in importing cheese.（我們有興趣進口起司。）","note":"V-ing；in 為介系詞，後接 V-ing；import 表示進口。"},{"term":"current","card":"current","ipa":"/ˈkɜːrənt/","meaning":"目前的；現行的","key":"current catalog＝現行型錄","example":"Please send your current catalog.（請寄上您目前的型錄。）","note":"adj.；表示目前有效的；current 也可作名詞表示水流或電流。"},{"term":"catalog","card":"catalog","ipa":"/ˈkætəlɔːɡ/","meaning":"型錄","key":"product catalog＝產品型錄","example":"We enclose our catalog.（隨函附上我們的型錄。）","note":"n.；catalog 為美式拼法，catalogue 為另一常見拼法；原卷用 catalog。"},{"term":"price list","card":"price list","ipa":"/praɪs lɪst/","meaning":"價目表","key":"export price list＝出口價目表","example":"Please send your export price list.（請寄上您的出口價目表。）","note":"n.；列出商品價格的表單，兩字合為一格。"}]},{"id":65,"zh":"新機種要比舊機種更輕巧。","template":"The new {0} is much {1} than the old one.","full":"The new model is much lighter than the old one.","answers":["model","lighter"],"items":[{"term":"model","card":"model","ipa":"/ˈmɑːdəl/","meaning":"機型；機種","key":"new model＝新機型","example":"This model is popular.（這款機型很受歡迎。）","note":"n.；在商品語境表示型號或機種，one 代替 model。"},{"term":"lighter","card":"lighter","ipa":"/ˈlaɪtər/","meaning":"更輕的","key":"much lighter than＝比……輕得多","example":"The new model is lighter than the old one.（新機型比舊機型輕。）","note":"adj.；light 的比較級是 lighter；much 修飾比較級。"}]},{"id":66,"zh":"以下是我們暢銷產品的列表。","template":"The {0} is a list of our {1} {2}.","full":"The following is a list of our best-selling products.","answers":["following","best-selling","products"],"items":[{"term":"following","card":"the following","ipa":"/ðə ˈfɑːloʊɪŋ/","meaning":"以下所列的內容","key":"the following is…＝以下是……","example":"The following is our price list.（以下是我們的價目表。）","note":"名詞性用語；the following 指接下來的內容。"},{"term":"best-selling","card":"best-selling","ipa":"/ˌbestˈselɪŋ/","meaning":"暢銷的","key":"best-selling products＝暢銷商品","example":"This is our best-selling model.（這是我們最暢銷的機型。）","note":"adj.；複合形容詞，置於名詞前，原卷使用連字號。"},{"term":"products","card":"products","ipa":"/ˈprɑːdʌkts/","meaning":"產品（複數）","key":"a list of products＝產品清單","example":"We offer quality products.（我們提供優質產品。）","note":"n.；product 為可數名詞，本句為複數。"}]},{"id":67,"zh":"關於受損的貨品我們已經向保險公司提出索賠。","template":"Regarding the damaged goods, we have {0} a {1} with the {2} company.","full":"Regarding the damaged goods, we have filed a claim with the insurance company.","answers":["filed","claim","insurance"],"items":[{"term":"filed","card":"file a claim","ipa":"/faɪl ə kleɪm/","meaning":"提出索賠","key":"file a claim with…＝向……提出索賠","example":"We have filed a claim.（我們已提出索賠。）","note":"v.；file 在此為「正式提出」，have 後接過去分詞 filed；file 也可作名詞「檔案」。"},{"term":"claim","card":"claim","ipa":"/kleɪm/","meaning":"索賠；索賠要求","key":"insurance claim＝保險索賠","example":"The claim is being processed.（索賠正在處理中。）","note":"n.；國貿常指貨損等原因所提出的索賠；claim 也可作動詞。"},{"term":"insurance","card":"insurance company","ipa":"/ɪnˈʃʊrəns ˈkʌmpəni/","meaning":"保險公司","key":"marine insurance＝海上保險","example":"Please contact the insurance company.（請聯絡保險公司。）","note":"n.；insurance 指保險，insurer 指保險人或保險公司。"}]},{"id":69,"zh":"就類似品質的貨品來說，價格要比我們的對手低很多。","template":"Our prices are {0} lower than those of our {1} for goods of similar quality.","full":"Our prices are considerably lower than those of our competitors for goods of similar quality.","answers":["considerably","competitors"],"items":[{"term":"considerably","card":"considerably","ipa":"/kənˈsɪdərəbli/","meaning":"相當地；大幅地","key":"considerably lower＝低很多","example":"Our prices are considerably lower.（我們的價格低很多。）","note":"adv.；修飾比較級 lower，表示差距大；those 代替 prices。"},{"term":"competitors","card":"competitors","ipa":"/kəmˈpetətərz/","meaning":"競爭對手（複數）","key":"our competitors＝我們的競爭對手","example":"We compete with local competitors.（我們與當地競爭對手競爭。）","note":"n.；competitor 指競爭者；competition 為競爭，competitive 為有競爭力的。"}]},{"id":70,"zh":"我們在 10 月 12 日曾傳真索取貴公司筆記型電腦的相關資訊。","template":"We sent you a fax on October 12 {0} some {1} about your notebook computers.","full":"We sent you a fax on October 12 requesting some information about your notebook computers.","answers":["requesting","information"],"items":[{"term":"requesting","card":"requesting","ipa":"/rɪˈkwestɪŋ/","meaning":"索取；請求","key":"request information＝索取資訊","example":"We sent a letter requesting samples.（我們寄信索取樣品。）","note":"V-ing；現在分詞補充說明傳真的內容；request 也可作名詞「請求」。"},{"term":"information","card":"information","ipa":"/ˌɪnfərˈmeɪʃən/","meaning":"資訊；資料","key":"some information about…＝關於……的一些資訊","example":"Please send us some information.（請寄給我們一些資訊。）","note":"n.；不可數名詞，不加複數 s；a piece of information 表示一則資訊。"}]}]</script>
+<script id="sdata" type="application/json">[{"id":1,"title":"第 1 次練習","range":"61–63","ids":[61,62,63],"slots":8},{"id":2,"title":"第 2 次練習","range":"64–66","ids":[64,65,66],"slots":9},{"id":3,"title":"第 3 次練習","range":"67、69、70","ids":[67,69,70],"slots":7}]</script>
+<script>
+const Q=JSON.parse(document.getElementById('qdata').textContent);
+const SETS=JSON.parse(document.getElementById('sdata').textContent);
+const $=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search);
+const MODE=params.get('mode')==='teacher'?'teacher':'student';
+document.getElementById('modePill').textContent=MODE==='teacher'?'教師預覽':'學生練習';
+const SK='te70_61_70_stats_v1';
+let state=null,voices=[],flashState=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function norm(s){return String(s||'').toLowerCase().trim().replace(/\s+/g,' ')}
+function fmt(n){return (Math.round(n*10)/10).toFixed(1).replace('.0','')}
+function qById(id){return Q.find(q=>q.id===id)}
+function setById(id){return SETS.find(s=>s.id===id)}
+function loadStats(){try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){return {}}}
+function saveAttempt(setId,score){if(MODE!=='student')return;let s=loadStats();if(!s[setId])s[setId]={n:0,best:0,last:0};s[setId].n++;s[setId].last=score;s[setId].best=Math.max(s[setId].best,score);localStorage.setItem(SK,JSON.stringify(s))}
+function statText(id){let x=loadStats()[id];return x?('已練 '+x.n+' 次｜最高 '+fmt(x.best)+' 分'):'尚未練習'}
+function loadVoices(){if('speechSynthesis' in window)voices=speechSynthesis.getVoices()||[]}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function say(t){if(!('speechSynthesis' in window)){alert('這台裝置目前無法播放語音');return}let u=new SpeechSynthesisUtterance(String(t));u.lang='en-US';u.rate=.78;let v=voices.find(x=>/^en-US$/i.test(x.lang))||voices.find(x=>/^en-/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),80)}
+function audioInline(t){return '<button class="audioBtn" data-say="'+esc(t)+'" aria-label="播放 '+esc(t)+'">🔊</button>'}
+function bindAudio(){document.querySelectorAll('[data-say]').forEach(b=>b.onclick=e=>{e.stopPropagation();say(b.dataset.say)})}
+
+function home(){
+  const sets=SETS.map(s=>'<section class="set"><h2>'+s.title+'</h2><div class="count">原題 '+s.range+'｜'+s.slots+' 格｜每格 '+fmt(100/s.slots)+' 分</div>'+
+    (MODE==='student'?'<div class="small" style="margin-bottom:9px">'+statText(s.id)+'</div>':'')+
+    '<div class="actions"><button class="btn soft" data-cards="'+s.id+'">學習卡</button><button class="btn primary" data-practice="'+s.id+'">開始練習</button><button class="btn wide" data-detail="'+s.id+'">'+(MODE==='teacher'?'答案／詳解總覽':'先看詳解')+'</button></div></section>').join('');
+  let teacher='';
+  if(MODE==='teacher'){
+    const studentUrl=location.origin+location.pathname+'?mode=student';
+    teacher='<div class="card"><h2 style="margin-top:0">教師用連結</h2><div class="teacher-note">61–70 共 24 格；三次練習為 8／9／7 格。字卡已優化為手機一頁一張。</div><div class="linkbox"><b>學生總入口</b><br>'+esc(studentUrl)+'</div><button class="btn full" id="copyStudent" style="margin-top:7px">複製學生連結</button></div>';
+  }
+  $('#app').innerHTML='<div class="hero"><h1>貿易英文 61–70</h1><p><span class="badge">24 格</span><span class="badge">3 次練習</span><span class="badge">手機字卡</span></p><p class="muted">字卡：中文＋音標＋發音＋片語／例句；練習：逐格計分＋立即詳解。</p></div>'+teacher+'<div class="card"><p class="muted">原卷缺第 68 題，本單元共 9 句、24 格。</p><a class="btn full" style="display:block;text-align:center;text-decoration:none" href="trade-english-51-60.html?mode='+MODE+'">返回 51–60 句</a></div><div class="sets">'+sets+'</div>';
+  document.querySelectorAll('[data-cards]').forEach(b=>b.onclick=()=>openCards(+b.dataset.cards));
+  document.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>startPractice(+b.dataset.practice));
+  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>showDetail(+b.dataset.detail));
+  if($('#copyStudent'))$('#copyStudent').onclick=async function(){let u=location.origin+location.pathname+'?mode=student';try{await navigator.clipboard.writeText(u);this.textContent='已複製學生連結 ✓'}catch(e){prompt('請複製學生連結',u)}};
+}
+function cardsForSet(setId){let s=setById(setId),cards=[];s.ids.forEach(id=>{let q=qById(id);q.items.forEach(it=>cards.push({...it,q:id}))});return cards}
+function openCards(setId){flashState={setId,cards:cardsForSet(setId),i:0};renderCard()}
+function renderCard(){
+  const f=flashState,c=f.cards[f.i],s=setById(f.setId);
+  $('#app').innerHTML='<div class="top"><b>'+s.title+'｜學習卡</b><button class="btn" id="homeBtn">回首頁</button></div>'+
+  '<div class="flashWrap"><div class="flashCard">'+
+    '<div class="flashHead"><div><div class="flashTerm">'+esc(c.card)+'</div><div class="flashIpa">'+esc(c.ipa)+'</div></div>'+audioInline(c.card)+'</div>'+
+    '<div class="flashZh">'+esc(c.meaning)+'</div>'+
+    '<div class="flashLabel">常用片語</div><div class="flashKey">'+esc(c.key)+'</div>'+
+    '<div class="flashLabel" style="margin-top:8px">例句</div><div class="flashEx">'+esc(c.example)+'</div>'+
+    '<div class="flashFoot"><span>原題 '+c.q+'</span><span>左右切換下一張</span></div>'+
+  '</div><div class="flashNav"><button class="btn" id="prev">上一張</button><div class="n">'+(f.i+1)+' / '+f.cards.length+'</div><button class="btn primary" id="next">下一張</button></div></div>';
+  $('#prev').onclick=()=>{f.i=(f.i-1+f.cards.length)%f.cards.length;renderCard()};
+  $('#next').onclick=()=>{f.i=(f.i+1)%f.cards.length;renderCard()};
+  $('#homeBtn').onclick=home;bindAudio();
+  let x0=null;const card=document.querySelector('.flashCard');
+  card.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  card.addEventListener('touchend',e=>{if(x0===null)return;let dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>55){f.i=(f.i+(dx<0?1:-1)+f.cards.length)%f.cards.length;renderCard()}x0=null},{passive:true});
+}
+function startPractice(setId,retryIds){
+  const s=setById(setId);
+  state={setId,ids:retryIds&&retryIds.length?retryIds.slice():s.ids.slice(),i:0,correct:0,total:retryIds&&retryIds.length?retryIds.reduce((n,id)=>n+qById(id).answers.length,0):s.slots,res:[],retry:!!(retryIds&&retryIds.length)};
+  renderQuestion();
+}
+function renderQuestion(){
+  const q=qById(state.ids[state.i]),s=setById(state.setId);
+  const sentence=q.template.replace(/\{(\d+)\}/g,(_,n)=>'<input class="blank" data-i="'+n+'" autocomplete="off" autocapitalize="none" spellcheck="false">');
+  $('#app').innerHTML='<div class="top"><b>'+s.title+' · '+(state.i+1)+'/'+state.ids.length+'</b><button class="btn" id="homeBtn">回首頁</button></div><div class="card"><div class="qnum">原題 '+q.id+'</div><div class="zh">'+esc(q.zh)+'</div><div class="sentence">'+sentence+'</div><button class="btn primary full" id="check">檢查答案</button><div id="feedback"></div><div id="nextArea"></div></div>';
+  $('#homeBtn').onclick=home;$('#check').onclick=checkAnswer;
+}
+function checkAnswer(){
+  const q=qById(state.ids[state.i]),ins=[...document.querySelectorAll('.blank')];
+  if(ins.every(x=>!x.value.trim()))return;
+  let c=0;ins.forEach((x,i)=>{let ok=norm(x.value)===norm(q.answers[i]);x.classList.add(ok?'ok':'bad');x.disabled=true;if(ok)c++});
+  state.correct+=c;state.res.push({id:q.id,ok:c===q.answers.length,c,t:q.answers.length});$('#check').disabled=true;
+  const ex=q.items.map(it=>'<div class="explain"><h4>'+esc(it.card)+' '+esc(it.ipa)+'｜'+esc(it.meaning)+'</h4><p>'+esc(it.note)+'</p><p class="small">'+esc(it.key)+'</p><p>'+esc(it.example)+'</p></div>').join('');
+  $('#feedback').innerHTML='<div class="feedback">本題答對 <b>'+c+'/'+q.answers.length+'</b> 格<br>正確答案：<span class="answer">'+q.answers.map(esc).join(' ／ ')+'</span></div>'+ex;
+  const last=state.i===state.ids.length-1;$('#nextArea').innerHTML='<button class="btn primary full" id="nextBtn" style="margin-top:11px">'+(last?'看成績':'下一題')+'</button>';
+  $('#nextBtn').onclick=()=>last?showResult():(state.i++,renderQuestion());
+}
+function showResult(){
+  const s=setById(state.setId),score=state.correct/state.total*100;if(!state.retry)saveAttempt(state.setId,score);
+  const wrong=state.res.filter(r=>!r.ok).map(r=>r.id);
+  $('#app').innerHTML='<div class="card center"><h1>'+s.title+' 完成</h1><div class="score">'+fmt(score)+' 分</div><p>答對 '+state.correct+' / '+state.total+' 格</p>'+(wrong.length?'<p class="muted">需要再練：原題 '+wrong.join('、')+'</p>':'<p><b>全部正確 ✓</b></p>')+'<button class="btn full" id="homeBtn">回首頁</button>'+(wrong.length?'<button class="btn primary full" id="retry" style="margin-top:7px">錯題再練一次</button>':'')+'<button class="btn full" id="detail" style="margin-top:7px">看本組完整詳解</button></div>';
+  $('#homeBtn').onclick=home;if($('#retry'))$('#retry').onclick=()=>startPractice(state.setId,wrong);$('#detail').onclick=()=>showDetail(state.setId);
+}
+function showDetail(setId){
+  const s=setById(setId);
+  const body=s.ids.map(id=>{let q=qById(id);let terms=q.items.map(it=>'<div class="term"><b>'+esc(it.card)+'</b> '+esc(it.ipa)+'｜'+esc(it.meaning)+'<br><span>'+esc(it.note)+'</span><br><span class="small">'+esc(it.key)+'</span><br><span>'+esc(it.example)+'</span></div>').join('');return '<section class="detail-q"><h3>第 '+q.id+' 題</h3><div class="en">'+esc(q.full)+'</div><div>'+esc(q.zh)+'</div><div class="small" style="margin-top:5px">填充答案：'+q.answers.map(esc).join(' ／ ')+'</div>'+terms+'</section>'}).join('');
+  $('#app').innerHTML='<div class="top"><b>'+s.title+'｜完整詳解</b><button class="btn" id="homeBtn">回首頁</button></div><div class="card">'+body+'</div>';$('#homeBtn').onclick=home;
+}
+home();
+</script>
+</body>
+</html>
