@@ -1,0 +1,308 @@
+[
+  {
+    "id": 71,
+    "zh": "我們可以直接從庫存供貨,如期交貨絕對沒有問題。",
+    "template": "We can {0} from {1} and will have no trouble {2} your {3} date.",
+    "answers": [
+      "supply",
+      "stock",
+      "meeting",
+      "delivery"
+    ],
+    "full": "We can supply from stock and will have no trouble meeting your delivery date.",
+    "note": "supply from stock 表示從現有庫存供貨。have no trouble 後接動名詞，meet a delivery date 表示如期交貨。"
+  },
+  {
+    "id": 72,
+    "zh": "附上金額$1,530.75 的支票,用來支付編號 A531 發票的款項。",
+    "template": "We {0} our {1} for $1,530.75 in payment of your invoice number A531.",
+    "answers": [
+      "enclose",
+      "check"
+    ],
+    "full": "We enclose our check for $1,530.75 in payment of your invoice number A531.",
+    "note": "enclose 表示隨函附上。check 在此是美式英文的「支票」，in payment of 說明付款用途。"
+  },
+  {
+    "id": 73,
+    "zh": "貨到時少了三箱。",
+    "template": "Three cases in the {0} were {1} on {2}.",
+    "answers": [
+      "consignment",
+      "missing",
+      "arrival"
+    ],
+    "full": "Three cases in the consignment were missing on arrival.",
+    "note": "consignment 指整批託運貨物。were missing 表示短少，on arrival 指貨物抵達時。"
+  },
+  {
+    "id": 74,
+    "zh": "除了先前提過的折扣之外,我們還給您初次訂購九七折的特別優待。",
+    "template": "In {0} to the trade {1} stated, we would allow you a special first-order discount of 3%.",
+    "answers": [
+      "addition",
+      "discount"
+    ],
+    "full": "In addition to the trade discount stated, we would allow you a special first-order discount of 3%.",
+    "note": "in addition to 表示除了……之外。trade discount 是商業折扣，a discount of 3% 表示打九七折。"
+  },
+  {
+    "id": 75,
+    "zh": "此產品不但品質高,而且價格公道。",
+    "template": "This product is not only of the highest {0} but also very {1} {2}.",
+    "answers": [
+      "quality",
+      "reasonably",
+      "priced"
+    ],
+    "full": "This product is not only of the highest quality but also very reasonably priced.",
+    "note": "of the highest quality 表示品質極佳。reasonably 是副詞，修飾 priced，合起來表示定價合理。"
+  },
+  {
+    "id": 76,
+    "zh": "在此情況下,我們不得不做取消訂單的選擇。",
+    "template": "Under the {0}, we have no choice {1} to {2} the order.",
+    "answers": [
+      "circumstances",
+      "but",
+      "cancel"
+    ],
+    "full": "Under the circumstances, we have no choice but to cancel the order.",
+    "note": "under the circumstances 表示在此情況下。have no choice but to 後接原形動詞，cancel the order 指取消訂單。"
+  },
+  {
+    "id": 77,
+    "zh": "信用狀中「中旬」的條件,是指 the 11th to the 20th",
+    "template": "The {0} “middle of a month” in the letter of credit shall be {1} as the 11th to the 20th.",
+    "answers": [
+      "term",
+      "construed"
+    ],
+    "full": "The term “middle of a month” in the letter of credit shall be construed as the 11th to the 20th.",
+    "note": "term 指條款或用語。be construed as 表示「被解釋為」，被動語態使用過去分詞 construed。"
+  },
+  {
+    "id": 78,
+    "zh": "為了達成銷售,我方願意在價格上給您一些彈性。",
+    "template": "In order to {0} the sale, we are willing to be a little {1} on the price",
+    "answers": [
+      "make",
+      "flexible"
+    ],
+    "full": "In order to make the sale, we are willing to be a little flexible on the price",
+    "note": "make the sale 表示促成交易。be flexible on the price 表示價格方面有商量空間。"
+  },
+  {
+    "id": 79,
+    "zh": "如果您一次運送的訂單金額超過英鎊 15,000,我們將給予 3%的折扣。",
+    "template": "We will {0} you a 3% {1} if your order value is over ￡15,000 for one shipment.",
+    "answers": [
+      "grant",
+      "discount"
+    ],
+    "full": "We will grant you a 3% discount if your order value is over ￡15,000 for one shipment.",
+    "note": "grant someone a discount 表示給予某人折扣。will 後接原形動詞 grant。"
+  },
+  {
+    "id": 80,
+    "zh": "我們已指示銀行修改信用狀。",
+    "template": "We have {0} our bankers to {1} the L/C.",
+    "answers": [
+      "instructed",
+      "amend"
+    ],
+    "full": "We have instructed our bankers to amend the L/C.",
+    "note": "instruct someone to do something 表示指示某人做某事。have 後用 instructed，amend the L/C 是修改信用狀。"
+  },
+  {
+    "id": 81,
+    "zh": "請立即付清過期的帳款。",
+    "template": "Please {0} the {1} payments immediately.",
+    "answers": [
+      "settle",
+      "overdue"
+    ],
+    "full": "Please settle the overdue payments immediately.",
+    "note": "settle 指結清款項。overdue 放在 payments 前，表示已超過付款期限。"
+  },
+  {
+    "id": 82,
+    "zh": "我們會提前一週交貨,因此希望付款日也一併提前。",
+    "template": "Our {0} will be a week early, so we'd like to move {1} the {2} date as well.",
+    "answers": [
+      "delivery",
+      "up",
+      "payment"
+    ],
+    "full": "Our delivery will be a week early, so we'd like to move up the payment date as well.",
+    "note": "move up 表示將日期提前。delivery 是交貨，payment date 是付款日。"
+  },
+  {
+    "id": 83,
+    "zh": "我們很樂意作為您的進口代理商。",
+    "template": "We have the pleasure to introduce ourselves as an {0} {1}.",
+    "answers": [
+      "import",
+      "agent"
+    ],
+    "full": "We have the pleasure to introduce ourselves as an import agent.",
+    "note": "import agent 是進口代理商，import 在此修飾 agent，整個名詞片語前使用 an。"
+  },
+  {
+    "id": 84,
+    "zh": "請盡快開立相關信用狀,以便我方可以安排裝運,不致耽擱。",
+    "template": "Please open the relative L/C as soon as {0} so we can arrange {1} without {2}.",
+    "answers": [
+      "possible",
+      "shipment",
+      "delay"
+    ],
+    "full": "Please open the relative L/C as soon as possible so we can arrange shipment without delay.",
+    "note": "as soon as possible 表示儘快。arrange shipment 是安排裝運，without delay 表示不延誤。"
+  },
+  {
+    "id": 94,
+    "zh": "A325 有現貨嗎?",
+    "template": "Do you have A325 {0} {1}?",
+    "answers": [
+      "in",
+      "stock"
+    ],
+    "full": "Do you have A325 in stock?",
+    "note": "in stock 是固定片語，表示有現貨。have 加商品名稱再接 in stock，可用來詢問庫存。"
+  },
+  {
+    "id": 95,
+    "zh": "很高興報價如下:",
+    "template": "We are pleased to {0} {1} {2}:",
+    "answers": [
+      "quote",
+      "as",
+      "follows"
+    ],
+    "full": "We are pleased to quote as follows:",
+    "note": "quote 在商業書信中指報價，to 後接原形動詞。as follows 為固定用法，表示如下。"
+  },
+  {
+    "id": 96,
+    "zh": "您的貨款已逾期三個月。",
+    "template": "Your {0} is three months {1}.",
+    "answers": [
+      "payment",
+      "overdue"
+    ],
+    "full": "Your payment is three months overdue.",
+    "note": "payment 是應付款項，three months overdue 表示已逾期三個月。"
+  },
+  {
+    "id": 97,
+    "zh": "因為五月一日放假,所以我們會在五月二日送貨。",
+    "template": "Since May 1 is a holiday, we will {0} your {1} on May 2.",
+    "answers": [
+      "send",
+      "shipment"
+    ],
+    "full": "Since May 1 is a holiday, we will send your shipment on May 2.",
+    "note": "will 後接原形動詞 send。shipment 在此指寄送的這批貨品。"
+  },
+  {
+    "id": 98,
+    "zh": "因貴方與本公司長期合作,我們將照定價打七五折給您。",
+    "template": "Because of your long {0} with our company, we will offer you a 25% {1} off the list price.",
+    "answers": [
+      "association",
+      "discount"
+    ],
+    "full": "Because of your long association with our company, we will offer you a 25% discount off the list price.",
+    "note": "long association 指長期合作關係。a 25% discount off the list price 表示從定價扣除 25%，即七五折。"
+  },
+  {
+    "id": 99,
+    "zh": "我們急需這些貨品。",
+    "template": "We are in {0} {1} of these goods.",
+    "answers": [
+      "urgent",
+      "need"
+    ],
+    "full": "We are in urgent need of these goods.",
+    "note": "in urgent need of 表示急需。urgent 是形容詞，修飾名詞 need。"
+  },
+  {
+    "id": 100,
+    "zh": "我們不可能再降價。",
+    "template": "It would be impossible for us to {0} any further {1}.",
+    "answers": [
+      "make",
+      "reduction"
+    ],
+    "full": "It would be impossible for us to make any further reduction.",
+    "note": "make a reduction 表示降價。any further reduction 表示再進一步的降價。"
+  },
+  {
+    "id": 101,
+    "zh": "儘管原物料價格上漲,我們仍維持原價。",
+    "template": "In spite of the rise in raw {0} prices, we {1} our existing prices.",
+    "answers": [
+      "material",
+      "maintain"
+    ],
+    "full": "In spite of the rise in raw material prices, we maintain our existing prices.",
+    "note": "raw material prices 是原物料價格。maintain our existing prices 表示維持現行價格。"
+  },
+  {
+    "id": 102,
+    "zh": "發票會寄至您訂單上所提供的地址:楓林街 179 號。",
+    "template": "The {0} will be sent to 179 Maple Street, the address you {1} in your order.",
+    "answers": [
+      "invoice",
+      "provided"
+    ],
+    "full": "The invoice will be sent to 179 Maple Street, the address you provided in your order.",
+    "note": "invoice 是發票。the address you provided 指你先前提供的地址，使用過去式 provided。"
+  },
+  {
+    "id": 103,
+    "zh": "我們另外寄上樣品。",
+    "template": "We are sending you our samples under {0} {1}.",
+    "answers": [
+      "separate",
+      "cover"
+    ],
+    "full": "We are sending you our samples under separate cover.",
+    "note": "under separate cover 是商用書信固定片語，意思是另函或另外寄送。"
+  },
+  {
+    "id": 104,
+    "zh": "一旦貨物裝船,請電郵告知。",
+    "template": "Please {0} us by email {1} the goods have been shipped.",
+    "answers": [
+      "advise",
+      "once"
+    ],
+    "full": "Please advise us by email once the goods have been shipped.",
+    "note": "advise 在此表示通知。once 引導時間副詞子句，意思是一旦貨物已裝船。"
+  },
+  {
+    "id": 105,
+    "zh": "供應商告知該商品目前已無庫存。",
+    "template": "Our {0} has informed us that the item is out of {1} at present.",
+    "answers": [
+      "supplier",
+      "stock"
+    ],
+    "full": "Our supplier has informed us that the item is out of stock at present.",
+    "note": "supplier 指供應商，out of stock 表示缺貨，與 in stock 有現貨相對。"
+  },
+  {
+    "id": 106,
+    "zh": "該機種已停產,就此通知。",
+    "template": "We have to inform you that the {0} in {1} has already been {2}.",
+    "answers": [
+      "model",
+      "question",
+      "discontinued"
+    ],
+    "full": "We have to inform you that the model in question has already been discontinued.",
+    "note": "the model in question 是所提到的機種。has been discontinued 使用現在完成式的被動語態，表示已停產。"
+  }
+]

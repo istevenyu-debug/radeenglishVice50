@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貿易英文｜第 51–110 句</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#183c39;font:16px/1.45 system-ui,"Microsoft JhengHei",sans-serif}
+main{max-width:520px;margin:auto;padding:16px 16px 32px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 15px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:750}
+.brand b{background:#0c6358;color:white;border-radius:9px;padding:5px 9px;letter-spacing:1px;font-size:14px}
+a{color:#136957;text-decoration:none}header a{font-size:14px;font-weight:650;padding:9px 0}
+h1{font-size:25px;margin:0 0 4px}p{margin:0 0 15px;color:#546965;font-size:14px}
+.stack{display:grid;gap:9px}.item,summary{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 13px;border-radius:14px;background:white;border:1px solid #dce5e2;width:100%;font:inherit;text-align:left;color:inherit;box-shadow:0 2px 3px #113f3005}
+a.item:active{transform:translateY(1px)}a:focus-visible,summary:focus-visible{outline:3px solid #db972a}
+.num{border-radius:10px;min-width:36px;height:36px;display:grid;place-items:center;background:#def2e9;color:#0b6652;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+.item b,summary b{font-size:17px}small{display:block;color:#60736f;font-size:13px}
+.end{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:#486460}
+.arrow{font:24px/1 Arial}.mix{background:#0a554e;color:white;border-color:#0a554e;margin-top:4px}
+.mix .num{background:#f4d692;color:#483609}.mix .end{color:#fff}
+.soon .num{background:#edf1f1;color:#586d69}button:disabled{background:#f9fbfa;color:#576964}
+.exam .num{background:#fff1d9;color:#874612}.exam{border-color:#e3cc9a}
+select{width:100%;margin:7px 0 14px;border:2px solid #146c60;border-radius:12px;background:#fff;color:#16443e;padding:14px 6px;font:600 16px/1.55 system-ui}
+label{font-weight:bold}section{padding:16px 0;border-top:1px solid #d8e5e2}section b{display:block}
+@media(max-width:365px){select{font-size:14px}}
+@media(max-width:365px){main{padding:10px}.item,summary{gap:8px;padding:9px;min-height:56px}.stack{gap:7px}.item b{font-size:16px}}
+</style>
+<main>
+<header><div class="brand"><b>TE</b> 貿易英文</div><a id="back" href="#home">回總目錄</a></header>
+<div id="app"></div>
+</main>
+<script>
+const app=document.querySelector('#app')
+const units=Array.from({length:6},(_,i)=>51+i*10)
+const titles=__TITLES__
+const exams={51:'https://guomaoexam.web.app/trade-english-51-60-test.html',61:'https://trade-english-61-70-test.pages.dev/'}
+const names=['一','二','三']
+function item(n,title,status,href,css=''){
+ const tag=href?'a':'button'
+ return '<'+tag+' class="item '+css+'" '+(href?'href="'+href+'"':'disabled')+'><span class="num">'+n+'</span><b>'+title+'</b><span class="end">'+status+(href?'<span class="arrow" aria-hidden="true">›</span>':'')+'</span></'+tag+'>'
+}
+function render(){
+ const hash=location.hash.slice(1),start=Number(hash)
+ const back=document.querySelector('#back')
+ back.hidden=false
+ if(hash==='mix'){
+  app.innerHTML='<h1>綜合卷</h1><p>每卷抽 20 格，每格 5 分。選卷後進入班級與座號頁。</p>'+
+    '<label for="paper">選擇試卷</label><select id="paper"><option value="">請選擇第 1～15 卷</option>'+
+    titles.map((title,i)=>'<option value="'+(i+1)+'">'+title+'</option>').join('')+'</select>'+
+    '<section><b>第 1～6 卷 · 每 20 句</b><small>51–70、71–90、91–110 句，各 A、B 卷</small></section>'+
+    '<section><b>第 7～12 卷 · 每 30 句</b><small>51–80、81–110 句，各 A、B、C 卷</small></section>'+
+    '<section><b>第 13～15 卷 · 全範圍</b><small>51–110 句，依序為易、中、難</small></section>'+
+    '<p>各卷由老師依班級開放收件，原卷缺號不遞補。</p>'
+  document.querySelector('#paper').onchange=e=>{if(e.target.value)location.assign('/?paper='+e.target.value)}
+ }else if(units.includes(start)){
+  const ready=!!exams[start]
+  app.innerHTML='<h1>第 '+start+'–'+(start+9)+' 句</h1><p>'+(ready?'練習可先看字卡，正式小考依老師收件設定開放。':'本單元尚未開放。')+'</p><div class="stack">'+
+   names.map((name,i)=>item('0'+(i+1),'練習'+name,ready?'字卡與填空':'未開放',ready?'/menu/'+start+'/?set='+(i+1):null)).join('')+
+   item('考','正式小考',ready?(start===51?'原小考站':'20 格'):'未開放',exams[start],'exam')+'</div>'
+ }else{
+  back.hidden=true
+  app.innerHTML='<h1>第 51–110 句</h1><p>依原題號分組，缺號不跨單元遞補。</p><div class="stack">'+units.map((n,i)=>item('0'+(i+1),'第 '+n+'–'+(n+9)+' 句',exams[n]?'練習與小考':'未開放','#'+n,exams[n]?'':'soon')).join('')+
+    item('綜','綜合卷','15 卷 · 選卷','#mix','mix')+'</div>'
+ }
+ window.scrollTo(0,0)
+}
+addEventListener('hashchange',render);addEventListener('pageshow',render);render()
+</script>
+</html>

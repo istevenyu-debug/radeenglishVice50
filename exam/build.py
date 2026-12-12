@@ -1,5 +1,10 @@
 from pathlib import Path
-import json,re,hashlib,zipfile,sys
+import json,re,hashlib,zipfile,sys,subprocess
+from mixed import compile_papers
+subprocess.run([sys.executable,'build-menu.py'],cwd='..',check=True)
+pages={('/menu/'+str(f.parent.relative_to('../pages/menu'))+'/').replace('/./','/'):f.read_text() for f in Path('../pages/menu').glob('**/index.html') if f.parent.name in ('menu','51','61')}
+titles=json.loads(re.search(r'const titles=(.*)',pages['/menu/'])[1])
+papers=compile_papers()
 src=Path('../trade-english-61-70.html').read_text()
 data=json.loads(re.search(r'id="qdata" type="application/json">(.+?)</script>',src)[1])
 # Show four words in context. Number remaining gaps in reading order.
@@ -20,6 +25,8 @@ token=Path(sys.argv[1]).read_text().strip()
 assert len(token)>=24
 worker=Path('worker.mjs').read_text().replace('__HASH__',hashlib.sha256(token.encode()).hexdigest()).replace('__KEY__',json.dumps(key)).replace('__NOTES__',json.dumps(notes,ensure_ascii=False))
 page=Path('index.html').read_text().replace('__Q__',json.dumps(questions,ensure_ascii=False))
+page=page.replace('__TITLES__',json.dumps(titles,ensure_ascii=False))
+worker=worker.replace('__PAPERS__',json.dumps(papers,ensure_ascii=False)).replace('__PAGES__',json.dumps(pages,ensure_ascii=False))
 with zipfile.ZipFile(sys.argv[2],'w',zipfile.ZIP_DEFLATED) as z:
     z.writestr('index.html',page)
     z.writestr('_worker.js',worker)

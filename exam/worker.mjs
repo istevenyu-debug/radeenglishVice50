@@ -13,6 +13,7 @@ async function derive(password,salt){
 let ready
 async function init(db){
   await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS mix_gates(paper INTEGER,c TEXT,opened INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(paper,c))'),
     db.prepare('CREATE TABLE IF NOT EXISTS history(c TEXT,seat INTEGER,answers TEXT NOT NULL,score INTEGER,ts INTEGER,PRIMARY KEY(c,seat,ts))'),
     db.prepare('CREATE TABLE IF NOT EXISTS credentials(id INTEGER PRIMARY KEY,salt TEXT,hash TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,version TEXT,expires INTEGER)'),
@@ -22,9 +23,12 @@ async function init(db){
     db.prepare('INSERT OR IGNORE INTO classes(name,seats) VALUES(?,?)').bind('82A',JSON.stringify(all))
   ])
 }
+const mixedPapers=__PAPERS__,menuPages=__PAGES__
 async function handle(req,env){
   const url=new URL(req.url), path=url.pathname
   if(!path.startsWith('/api/')){
+    if(path==='/menu')return Response.redirect(url.origin+'/menu/',302)
+    if(Object.hasOwn(menuPages,path))return new Response(menuPages[path],{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Frame-Options':'DENY'}})
     if(path!=='/' && path!=='/teacher')return new Response('Not found',{status:404})
     const r=await env.ASSETS.fetch(new Request(url.origin+'/',req))
     const res=new Response(r.body,r)
@@ -36,8 +40,14 @@ async function handle(req,env){
   if(!env.DB)return fail('資料庫尚未連接',503)
   const db=env.DB
   await (ready??=init(db).catch(e=>{ready=null;throw e}))
+  const id=url.searchParams.get('paper')??'0'
+  if(!/^(0|[1-9]|1[0-5])$/.test(id))return fail('卷號無效')
+  const paper=Number(id),mix=mixedPapers[paper-1]
+  const answersKey=mix?mix.key:KEY,explanations=mix?mix.notes:NOTES
+  const scoped=name=>paper?'@mix'+paper+':'+name:name
+  const classQuery=paper?db.prepare('SELECT name,seats,rev,coalesce(g.opened,0) AS opened FROM classes LEFT JOIN mix_gates g ON g.c=classes.name AND g.paper=? ORDER BY name').bind(paper):db.prepare('SELECT * FROM classes ORDER BY name')
   if(path==='/api/classes'&&req.method==='GET')
-    return json((await db.prepare('SELECT name,opened FROM classes ORDER BY name').all()).results)
+    return json((await classQuery.all()).results.map(({name,opened})=>({name,opened})))
   if(req.method!=='POST'||req.headers.get('Origin')!==url.origin||req.headers.get('Content-Type')!=='application/json')return fail('請由本站操作',403)
   const body=await req.text()
   if(body.length>20000)return fail('資料過長')
@@ -47,19 +57,19 @@ async function handle(req,env){
   const {c,seat,answers,seats,opened,rev}=b
   if(path==='/api/enter'||path==='/api/submit'){
     if(typeof c!=='string'||!all.includes(seat))return fail('請選班級並輸入 01～35 號')
-    const row=await db.prepare('SELECT opened,seats FROM classes WHERE name=?').bind(c).first()
+    const row=(await classQuery.all()).results.find(x=>x.name===c)
     if(!row?.opened)return fail('已停止收件，請聯絡老師。')
     if(!JSON.parse(row.seats).includes(seat))return fail('座號不在本班名單內，請向老師確認。')
     if(path==='/api/enter'){
-      const done=await db.prepare('SELECT 1 FROM results WHERE c=? AND seat=?').bind(c,seat).first()
-      return done?fail('此座號已繳交，無法重複作答。'):json({ok:true})
+      const done=await db.prepare('SELECT 1 FROM results WHERE c=? AND seat=?').bind(scoped(c),seat).first()
+      return done?fail('此座號已繳交，無法重複作答。'):json({ok:true,questions:mix?.q})
     }
     if(!Array.isArray(answers)||answers.length!==20||answers.some(a=>typeof a!=='string'||a.length>120))return fail('答案格式有誤')
     const clean=answers.map(x=>x.trim())
-    const score=KEY.reduce((n,k,i)=>n+(norm(clean[i])===k?5:0),0)
+    const score=answersKey.reduce((n,k,i)=>n+(norm(clean[i])===k?5:0),0)
     const r=await db.prepare(`INSERT OR IGNORE INTO results(c,seat,answers,score,ts)
-      SELECT name,?,?,?,? FROM classes WHERE name=? AND opened=1 AND EXISTS(SELECT 1 FROM json_each(classes.seats) WHERE value=?)`)
-      .bind(seat,JSON.stringify(clean),score,Date.now(),c,seat).run()
+      SELECT ?,?,?,?,? FROM classes WHERE name=? AND (CASE WHEN ?=0 THEN opened ELSE (SELECT opened FROM mix_gates WHERE c=classes.name AND paper=?) END)=1 AND EXISTS(SELECT 1 FROM json_each(classes.seats) WHERE value=?)`)
+      .bind(scoped(c),seat,JSON.stringify(clean),score,Date.now(),c,paper,paper,seat).run()
     return r.meta.changes?json({ok:true}):fail('此座號已繳交，或老師已變更收件設定。請向老師確認。',409)
   }
   const cookie=(req.headers.get('Cookie')||'').match(/(?:^|; )__Host-te=([a-zA-Z0-9_-]+)/)?.[1]
@@ -104,18 +114,18 @@ async function handle(req,env){
     const r=json({ok:true});r.headers.set('Set-Cookie','__Host-te='+token+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000');return r
   }
   if(['/api/detail','/api/retake','/api/restore'].includes(path)){
-    if(typeof c!=='string'||!all.includes(seat)||!Number.isSafeInteger(b.ts))return fail('請重新整理成績')
+    if(typeof c!=='string'||c.includes(':')||!all.includes(seat)||!Number.isSafeInteger(b.ts))return fail('請重新整理成績')
     if(path==='/api/detail'){
       const table=b.archive===true?'history':'results'
-      const row=await db.prepare('SELECT answers,score FROM '+table+' WHERE c=? AND seat=? AND ts=?').bind(c,seat,b.ts).first()
+      const row=await db.prepare('SELECT answers,score FROM '+table+' WHERE c=? AND seat=? AND ts=?').bind(scoped(c),seat,b.ts).first()
       if(!row)return fail('成績已變更，請更新名單。',409)
       const a=JSON.parse(row.answers)
-      return json({score:row.score,wrong:KEY.flatMap((k,i)=>norm(a[i])===k?[]:[{i,answer:a[i],...NOTES[i]}])})
+      return json({score:row.score,wrong:answersKey.flatMap((k,i)=>norm(a[i])===k?[]:[{i,answer:a[i],...explanations[i]}])})
     }
-    const args=[c,seat,b.ts]
+    const args=[scoped(c),seat,b.ts]
     if(path==='/api/restore'){
       const restored=await db.batch([
-        db.prepare('INSERT OR IGNORE INTO results(c,seat,answers,score,ts) SELECT c,seat,answers,score,ts FROM history WHERE c=? AND seat=? AND ts=? AND ts=(SELECT max(ts) FROM history WHERE c=? AND seat=?)').bind(...args,c,seat),
+        db.prepare('INSERT OR IGNORE INTO results(c,seat,answers,score,ts) SELECT c,seat,answers,score,ts FROM history WHERE c=? AND seat=? AND ts=? AND ts=(SELECT max(ts) FROM history WHERE c=? AND seat=?)').bind(...args,scoped(c),seat),
         db.prepare('DELETE FROM history WHERE c=? AND seat=? AND ts=? AND EXISTS(SELECT 1 FROM results WHERE c=? AND seat=? AND ts=?)').bind(...args,...args)
       ])
       return restored[0].meta.changes?json({ok:true}):fail('已有新成績或紀錄已變動，無法還原。',409)
@@ -128,18 +138,18 @@ async function handle(req,env){
     return moved[1].meta.changes?json({ok:true}):fail('成績已變更，請更新名單。',409)
   }
   if(path==='/api/admin'){
-    const classes=(await db.prepare('SELECT * FROM classes ORDER BY name').all()).results
+    const classes=(await classQuery.all()).results
     const name=classes.find(x=>x.name===c)?.name||classes[0].name
-    const rows=(await db.prepare('SELECT seat,score,answers,ts FROM results WHERE c=? ORDER BY seat').bind(name).all()).results
-    const stats=KEY.map(k=>({key:k,blank:0,wrong:0}))
+    const rows=(await db.prepare('SELECT seat,score,answers,ts FROM results WHERE c=? ORDER BY seat').bind(scoped(name)).all()).results
+    const stats=answersKey.map(k=>({key:k,blank:0,wrong:0}))
     for(const row of rows){
       const a=JSON.parse(row.answers)
       row.blank=a.filter(x=>!x).length
-      a.forEach((x,i)=>{if(!x)stats[i].blank++;if(norm(x)!==KEY[i])stats[i].wrong++})
+      a.forEach((x,i)=>{if(!x)stats[i].blank++;if(norm(x)!==answersKey[i])stats[i].wrong++})
       delete row.answers
     }
-    const history=(await db.prepare('SELECT seat,score,ts FROM history WHERE c=? ORDER BY ts DESC').bind(name).all()).results
-    return json({history,custom:!!auth,classes:classes.map(x=>({...x,seats:JSON.parse(x.seats)})),name,rows,stats})
+    const history=(await db.prepare('SELECT seat,score,ts FROM history WHERE c=? ORDER BY ts DESC').bind(scoped(name)).all()).results
+    return json({questions:mix?.q,history,custom:!!auth,classes:classes.map(x=>({...x,seats:JSON.parse(x.seats)})),name,rows,stats})
   }
   if(typeof c!=='string'||!/^[\p{L}\p{N}_-]{1,16}$/u.test(c))return fail('班名限中英文、數字、底線或連字號，最多 16 字')
   if(path==='/api/create'){
@@ -148,6 +158,13 @@ async function handle(req,env){
   }
   if(path==='/api/save'){
     if(!Array.isArray(seats)||!seats.length||new Set(seats).size!==seats.length||seats.some(n=>!all.includes(n))||typeof opened!=='boolean'||!Number.isInteger(rev))return fail('請至少選一名學生')
+    if(paper){
+      const changed=await db.batch([
+        db.prepare('INSERT INTO mix_gates(paper,c,opened) SELECT ?,name,? FROM classes WHERE name=? AND rev=? ON CONFLICT(paper,c) DO UPDATE SET opened=excluded.opened').bind(paper,+opened,c,rev),
+        db.prepare('UPDATE classes SET seats=?,rev=rev+1 WHERE name=? AND rev=?').bind(JSON.stringify(seats),c,rev)
+      ])
+      return changed[1].meta.changes?json({ok:true}):fail('設定已變動，請重新整理後再試。',409)
+    }
     const r=await db.prepare('UPDATE classes SET seats=?,opened=?,rev=rev+1 WHERE name=? AND rev=?').bind(JSON.stringify(seats),+opened,c,rev).run()
     return r.meta.changes?json({ok:true}):fail('設定已變動，請重新整理後再試。',409)
   }

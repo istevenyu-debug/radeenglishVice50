@@ -30,15 +30,30 @@ mark{background:#ffe0a3;border-bottom:2px solid #b66d07}article p{margin-top:8px
 <header><div><b>貿易英文　61–70</b><a id="switch"></a></div></header>
 <main><div id="err" role="alert"></div><div id="app">載入中…</div></main><dialog id="detail" aria-label="個人錯題詳解"></dialog>
 <script>
-const Q=__Q__, $=s=>document.querySelector(s), app=$('#app'),teacher=location.pathname==='/teacher',nums=Array.from({length:35},(_,i)=>i+1)
+const titles=['61–70 句單元小考',...__TITLES__]
+const paperId=new URLSearchParams(location.search).get('paper')??'0'
+const paper=Number(paperId),suffix=paper?'?paper='+paper:''
+const studentURL=location.origin+'/'+suffix
+let Q=paper?[]:__Q__
+const $=s=>document.querySelector(s), app=$('#app'),teacher=location.pathname==='/teacher',nums=Array.from({length:35},(_,i)=>i+1)
 const pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')
-const fields=Q.flatMap(([id,zh,en],i)=>Array.from(en.matchAll(/\{(\d+)\}/g),(_,j)=>({i,label:id+'-'+(j+1)})))
+const describe=Q=>Q.flatMap(([id,zh,en],i)=>Array.from(en.matchAll(/\{(\d+)\}/g),(_,j)=>({i,label:id+'-'+(j+1)})))
+let fields=describe(Q)
+function loadPaper(data){
+ if(!paper)return
+ if(!Array.isArray(data.questions)||describe(data.questions).length!==20)throw Error('試卷載入異常，請重新整理')
+ Q=data.questions;fields=describe(Q)
+}
 let c='',seat=0,a=[],busy=false
-$('#switch').href=teacher?'/':'/teacher';$('#switch').textContent=teacher?'學生入口':'教師入口'
+if(paper){
+ document.title='貿易英文｜'+titles[paper]
+ document.querySelector('header b').textContent='貿易英文 · 綜合卷 '+paper
+}
+$('#switch').href=teacher?studentURL:'/teacher'+suffix;$('#switch').textContent=teacher?'學生入口':'教師入口'
 function show(html){$('#err').textContent='';app.innerHTML=html;scrollTo(0,0)}
 function error(e){$('#err').textContent=e.message||String(e)}
 async function api(path,body){
- const r=await fetch('/api/'+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const r=await fetch('/api/'+path+suffix,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
  const v=await r.json()
  if(!r.ok){if(r.status===401&&teacher)login();throw Error(v.error)}
  return v
@@ -57,14 +72,14 @@ function login(){
 const opts=list=>list.map(x=>'<option value="'+esc(x.name)+'" '+(x.name===c?'selected':'')+'>'+esc(x.name)+(x.opened?' · 收件中':' · 未開放')+'</option>').join('')
 async function home(){
  const list=await api('classes')
- show(`<section><span class="tag">正式小考 · 僅能交卷一次</span><h1>貿易英文 61–70</h1>
- <p>9 句共 20 格，每格 5 分。可留白，未填計 0 分。</p><form><label>班級<select required id="cls"><option value="">請選班級</option>${opts(list)}</select></label>
+ show(`<section><span class="tag">正式小考 · 僅能交卷一次</span><h1 style="font-size:21px">${paper?titles[paper]:"貿易英文 61–70"}</h1>
+ <p>每格 5 分，共 100 分。不會寫的可以留白，留白視為答錯。</p><form><label>班級<select required id="cls"><option value="">請選班級</option>${opts(list)}</select></label>
  <label>座號<input id="seat" placeholder="例如 08" required maxlength="2" inputmode="numeric" pattern="[0-9]{1,2}" autocomplete="off"></label>
  <button class="primary full">進入作答</button></form><small>請確認班級、座號是自己的。若老師剛開放收件，可直接進入。</small></section>
- <section><h2>自主練習</h2><a href="https://trade-english-61-70.istevenyu.workers.dev/">字卡、三組練習與詳解 ↗</a></section>`)
+ <section><a href="/menu/#mix">選擇綜合卷</a>　<a href="/menu/">回貿易英文總目錄</a>${paper?'':'<p style="margin-top:12px"><a href="https://trade-english-61-70.istevenyu.workers.dev/">61–70 字卡、三組練習與詳解 ↗</a></p>'}</section>`)
  form(async()=>{
    c=$('#cls').value;seat=Number($('#seat').value)
-   await api('enter',{c,seat})
+   loadPaper(await api('enter',{c,seat}))
    a=Array(20).fill('');question(0)
  })
 }
@@ -72,15 +87,15 @@ const who=()=>esc(c)+' 班 · '+pad(seat)+' 號'
 function question(i,edit=false){
  const [id,zh,en]=Q[i]
  const sentence=en.replace(/\{(\d+)\}/g,(_,n)=>'<input aria-label="第 '+fields[n].label+' 格" data-n="'+n+'" placeholder="'+fields[n].label+'" value="'+esc(a[n])+'" maxlength="120" autocomplete="off" spellcheck="false" autocapitalize="none">')
- show(`<section><div class="row"><b>${who()}</b><small id="cnt"></small></div><progress value="${i+1}" max="9"></progress>
- <p class="hint">第 ${i+1} / 9 句　｜　原題 ${id}</p><h2>${zh}</h2><div class="english">${sentence}</div>
- <div class="row"><button id="prev">${i?'上一題':'更換身分'}</button><button class="primary" id="next">${edit||i===8?'覆核答案':'下一題'}</button></div>
- ${!edit&&i<8?'<button class="full" id="review">查看全部答案並交卷</button>':''}</section>`)
+ show(`<section><div class="row"><b>${who()}</b><small id="cnt"></small></div><progress value="${i+1}" max="${Q.length}"></progress>
+ <p class="hint">第 ${i+1} / ${Q.length} 句　｜　原題 ${id}</p><h2>${zh}</h2><div class="english">${sentence}</div>
+ <div class="row"><button id="prev">${i?'上一題':'更換身分'}</button><button class="primary" id="next">${edit||i===Q.length-1?'覆核答案':'下一題'}</button></div>
+ ${!edit&&i<Q.length-1?'<button class="full" id="review">查看全部答案並交卷</button>':''}</section>`)
  const count=()=>$('#cnt').textContent='已填 '+a.filter(x=>x.trim()).length+' / 20 格'
  count()
  document.querySelectorAll('[data-n]').forEach(x=>x.oninput=()=>{a[x.dataset.n]=x.value;count()})
  action('#prev',()=>{if(i)question(i-1);else if(confirm('更換身分會清除這次輸入，確定返回？'))return home()})
- action('#next',()=>edit||i===8?review():question(i+1))
+ action('#next',()=>edit||i===Q.length-1?review():question(i+1))
  if($('#review'))action('#review',review)
 }
 function review(){
@@ -95,7 +110,7 @@ function review(){
  action('#send',async()=>{
    if(!confirm(c+' 班 '+pad(seat)+' 號，'+(gaps.length?'未填 '+gaps.length+' 格，留白計 0 分。':'')+'正式交卷後不能修改或再交，確定送出？'))return
    await api('submit',{c,seat,answers:a});a=[]
-   show('<section><span class="tag">收件成功</span><h1>'+who()+' 已繳交</h1><p>本次小考已鎖定。</p><a href="/">回學生入口</a></section>')
+   show('<section><span class="tag">收件成功</span><h1>'+who()+' 已繳交</h1><p>本次小考已鎖定。</p><a href="/menu/">回學生入口</a></section>')
  })
 }
 const stamp=ts=>new Date(ts).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
@@ -118,14 +133,15 @@ function detail(r,d,old){
    const f=fields[x.i],q=Q[f.i]
    return `<article class="line"><span class="tag">第 ${f.label} 格</span>
    <p>${esc(q[1])}</p><p class="sentence">${q[2].replace(/\{(\d+)\}/g,(_,n)=>+n===x.i?'<mark>　　</mark>':'____')}</p>
-   <div class="warn">學生答案　${esc(x.answer||'未填')}</div><p class="right">正確答案　<b>${esc(x.correct)}</b> · ${esc(x.meaning)}</p>
-   <p class="sentence">${esc(x.full)}</p><p><b>詳解</b>　${esc(x.note)}</p><p>${esc(x.phrase)}</p><p class="hint">例句　${esc(x.example)}</p></article>`
+   <div class="warn">學生答案　${esc(x.answer||'未填')}</div><p class="right">正確答案　<b>${esc(x.correct)}</b>${x.meaning?' · '+esc(x.meaning):''}</p>
+   <p class="sentence">${esc(x.full)}</p><p><b>詳解</b>　${esc(x.note)}</p><p>${esc(x.phrase)}</p>${x.example?'<p class="hint">例句　'+esc(x.example)+'</p>':''}</article>`
  }).join('')||'<p>全部答對，沒有錯題。</p>'}`
  $('#close').onclick=()=>dialog.close()
  dialog.showModal();dialog.scrollTop=0
 }
 async function admin(name=c,expand=false,msg=''){
  const data=await api('admin',{c:name})
+ loadPaper(data)
  c=data.name
  const cur=data.classes.find(x=>x.name===c),rows=data.rows,selected=new Set(cur.seats)
  const missed=cur.seats.filter(n=>!rows.some(x=>x.seat===n))
@@ -138,6 +154,8 @@ async function admin(name=c,expand=false,msg=''){
  <label>新密碼（至少 10 字）<input id="newpass" type="password" maxlength="128" autocomplete="new-password"></label>
  <label>再次輸入新密碼<input id="again" type="password" maxlength="128" autocomplete="new-password"></label>
  <button id="change" class="primary full">儲存密碼</button></details>
+ <label>管理試卷<select id="paper">${titles.map((t,i)=>'<option value="'+i+'" '+(i===paper?'selected':'')+'>'+t+'</option>').join('')}</select></label>
+ <p class="hint">名單由各卷共用。收件、成績與重考按班級及卷別分開。</p>
  <div class="row"><select id="cls" aria-label="管理班級">${opts(data.classes)}</select><button id="refresh">更新</button></div>
  <details style="margin-top:12px"><summary>新增班級</summary><form class="row" style="margin-top:10px"><input placeholder="例如 82B" maxlength="16" required id="new"><button class="primary">新增</button></form></details></section>
  ${msg?'<p class="tag" role="status">'+msg+'</p>':''}
@@ -146,7 +164,7 @@ async function admin(name=c,expand=false,msg=''){
  <p class="hint">綠點為成員，空心為缺號。點座號即可切換。</p><div class="row"><button id="all">全選</button><button id="none">全部取消</button></div>
  <div class="grid">${nums.map(n=>'<button class="seat" data-seat="'+n+'">'+pad(n)+'</button>').join('')}</div>
  <button id="save" class="full primary">儲存名單</button><small>調整名單不會刪除已繳交的成績。</small></details>
- <button class="full" id="copy">複製學生連結</button></section>
+ <button class="full" id="copy">複製本卷學生連結</button><button id="copyMix" class="full">複製綜合卷選單連結</button></section>
  <section><div class="row"><h2>已交 ${rows.length} 人</h2><h2>平均 ${avg} 分</h2></div>
  <p class="hint">未交 ${missed.length} 人　${missed.map(pad).join('、')}</p>
  ${rows.length?'<p class="hint">👁️ 查看錯題詳解　🗑️ 封存並重考</p>'+grades(rows,false,rows):'尚無繳交紀錄'}</section>
@@ -165,6 +183,12 @@ async function admin(name=c,expand=false,msg=''){
  $('#none').onclick=()=>{selected.clear();redraw()}
  redraw()
  const canLeave=()=>!dirty()||confirm('名單尚未儲存，要放棄變更嗎？')
+ $('#paper').onchange=e=>{
+   if(!canLeave()){e.target.value=paper;return}
+   const id=Number(e.target.value)
+   sessionStorage.setItem('te-selected',c)
+   location.assign('/teacher'+(id?'?paper='+id:''))
+ }
  $('#cls').onchange=e=>{if(canLeave())run(()=>admin(e.target.value));else e.target.value=c}
  action('#change',async()=>{
    if(!canLeave())return
@@ -187,7 +211,8 @@ async function admin(name=c,expand=false,msg=''){
  }))
  action('#refresh',()=>canLeave()&&admin(c,$('#members').open))
  action('#logout',async()=>{await api('logout',{});login()})
- action('#copy',async()=>{try{await navigator.clipboard.writeText(location.origin+'/');$('#copy').textContent='已複製學生連結'}catch{prompt('學生連結',location.origin+'/')}})
+ action('#copyMix',async()=>{const link=location.origin+'/menu/#mix';try{await navigator.clipboard.writeText(link);$('#copyMix').textContent='已複製綜合卷連結'}catch{prompt('綜合卷',link)}})
+ action('#copy',async()=>{try{await navigator.clipboard.writeText(studentURL);$('#copy').textContent='已複製學生連結'}catch{prompt('學生連結',studentURL)}})
  form(async()=>{if(!canLeave())return;const n=$('#new').value.trim().toUpperCase();await api('create',{c:n});await admin(n,true,'班級已新增，請確認名單。')})
  async function save(opened,toggle){
    if(!selected.size)throw Error('請至少選一名學生')
@@ -199,9 +224,11 @@ async function admin(name=c,expand=false,msg=''){
  action('#gate',()=>save(!cur.opened,true))
 }
 async function start(){
+ if(!/^(0|[1-9]|1[0-5])$/.test(paperId))return show('<section>卷號無效，請<a href="/menu/#mix">重新選卷</a>。</section>')
  if(!teacher)return home()
+ c=sessionStorage.getItem('te-selected')||''
  if(location.hash.length>1){
-   const token=location.hash.slice(1);history.replaceState(null,'','/teacher')
+   const token=location.hash.slice(1);history.replaceState(null,'','/teacher'+suffix)
    await api('login',{token})
  }
  try{await admin()}catch(e){if(!$('#pin'))throw e}

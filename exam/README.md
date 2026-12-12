@@ -26,3 +26,9 @@ kill "$pid"
 初次部署使用專用碼。設定密碼後，D1 的 credentials 取代初始碼，後續重新部署會保留。教師端透過 30 天的 HttpOnly cookie 與可撤銷的 sessions 驗證。個人詳解由已驗證的 detail 請求取得，詳解內容來自練習題庫。
 
 重考時以班級、座號及提交時間核對原成績，用 D1 batch 將紀錄從 results 移至 history。學生仍須在名單中且班級開放收件。還原只接受該座號最近的封存紀錄，已重交時不得覆蓋。統計只採用 results。
+
+## 綜合卷
+
+學生總目錄為 /menu/，直接選卷為 /menu/#mix。原本的 / 與 /teacher 保留 61–70 小考，用 ?paper=1 至 ?paper=15 切換綜合卷。名單共用，mix_gates 依卷別與班級分開，無紀錄時一律關閉。綜合卷在 results 和 history 的班級鍵為 @mix卷號:班名，舊卷的鍵不變。老師新增班名不得使用 @ 或冒號。
+
+variants.json 固定每一格的題號、原始格次（從 0 起算）與答案。開考後不可重新抽換該卷。mixed.py 按詞彙難度、同卷不重複答案、各版本減少相同格次等條件選格，正式建置只讀既有檔案。原卷缺 68、85–93、107–110，均按題號範圍取題。建置須保留上一層的練習檔案、menu.html 及 build-menu.py。執行 sh build-pages.sh 後可在專案根目錄執行 python tests/menu.py 檢查目錄，完整流程執行本文件的本機測試。
